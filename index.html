@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#d62828">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pizzeria Tycoon</title>
-<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Genere tycoon / idle con guadagni anche quando non giochi.">
+<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Genere tycoon / idle con guadagni anche quando non giochi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -58,10 +58,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #counter .lbl{position:absolute;left:10px;top:-14px;background:var(--ink);color:#fff;font-size:11px;padding:0 8px;border-radius:8px}
 .cp{flex:1;max-width:62px;aspect-ratio:1;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:50%}
 .cp.pop{animation:pop .3s}
+.cp[data-p]{background:radial-gradient(#fff 62%,transparent 63%),conic-gradient(var(--fc,#2f9e44) var(--f,100%),#e8d9c4 0)}
+.cp.cold{animation:shake .5s infinite}
+.cp[data-p]:after{content:"♨️";position:absolute;top:-6px;right:-2px;font-size:14px}.cp{position:relative}
+.cp.cold:after{content:"🥶"}
 .cp.empty{background:rgba(255,255,255,.55);border-style:dashed;animation:none}
 .cp:active{transform:scale(.9)}
 @keyframes pop{from{transform:scale(.3)}60%{transform:scale(1.15)}}
 
+#closed{position:absolute;inset:0;background:rgba(40,15,3,.55);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
+#closed.on{display:flex}
+#closed .box{background:var(--cream);border:4px solid var(--ink);border-radius:22px;padding:14px 16px;max-width:340px;width:100%;box-shadow:0 8px 0 var(--ink);text-align:center}
+#closed h3{margin:0 0 4px;font-size:24px;line-height:1.1}#closed p{margin:4px 0;font-size:15px}
+#closed ul{list-style:none;padding:0;margin:8px 0;text-align:left;font-size:15px}#closed li{padding:3px 0}
+#closed .btn{width:100%;font-size:20px;margin-top:6px;min-height:54px}
 #kitchen{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 8px 8px;flex-wrap:wrap;background:linear-gradient(#c96a35,#a9521f);border-top:4px solid var(--ink);margin-top:-2px}
 .oven{width:74px;display:flex;flex-direction:column;align-items:center;position:relative}
 .dome{width:74px;height:58px;border:4px solid var(--ink);border-bottom:0;border-radius:40px 40px 6px 6px;
@@ -91,8 +101,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #nav .dot{position:absolute;top:2px;right:18%;width:12px;height:12px;border-radius:50%;background:var(--cheese);border:2px solid var(--ink);display:none}
 
 /* sheets */
-.sheet{position:absolute;left:0;right:0;bottom:0;top:62px;background:var(--cream);border-top:4px solid var(--ink);border-radius:22px 22px 0 0;z-index:20;transform:translateY(105%);transition:transform .25s ease;display:flex;flex-direction:column}
-.sheet.open{transform:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:62px;background:var(--cream);border-top:4px solid var(--ink);border-radius:22px 22px 0 0;z-index:20;transform:translateY(105%);transition:transform .25s ease,visibility .25s;visibility:hidden;display:flex;flex-direction:column}
+.sheet.open{transform:none;visibility:visible}
 .sheet h2{margin:0;padding:12px 16px 6px;font-size:24px;display:flex;align-items:center;gap:8px}
 .sheet h2 button{margin-left:auto;width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:18px;box-shadow:0 3px 0 var(--ink)}
 .sheet .body{overflow-y:auto;padding:4px 12px 90px;flex:1}
@@ -152,6 +162,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <div id="street"></div>
   <div id="counter"><span class="lbl">Bancone · tocca una pizza per servirla</span></div>
   <div id="kitchen"></div>
+  <div id="closed"></div>
  </div>
  <div id="menu"></div>
  <nav id="nav">
@@ -199,7 +210,8 @@ const UPG={
  tavoli:{n:'Tavoli',e:'🪑',d:'Un cliente in più in coda',b:100,m:2.1,max:3},
  arredo:{n:'Arredamento',e:'🖼️',d:'I clienti aspettano 5 secondi in più',b:150,m:2,max:5},
  insegna:{n:'Insegna luminosa',e:'💡',d:'Arrivano clienti più spesso',b:200,m:2.2,max:5},
- qualita:{n:'Ingredienti DOP',e:'🏅',d:'+10% sul prezzo e mance più ricche',b:250,m:2.4,max:5}
+ qualita:{n:'Ingredienti DOP',e:'🏅',d:'+10% sul prezzo e mance più ricche',b:250,m:2.4,max:5},
+ scalda:{n:'Scaldavivande',e:'♨️',d:'Le pizze sul bancone restano calde 4 secondi in più',b:90,m:2,max:5}
 };
 const STAFF={
  pizzaiolo:{n:'Pizzaiolo',e:'👨‍🍳',d:'Inforna da solo le pizze ordinate',b:300,m:2.6,max:5,w:20},
@@ -213,14 +225,15 @@ const DAY=120, KEY='pizzeria-tycoon-v1';
 // ---------- stato ----------
 const fresh=()=>({money:60,rep:3,day:1,t:0,price:1,
  inv:{impasto:12,pomodoro:12,mozzarella:8,salame:0,funghi:0,prosciutto:0,olive:0,formaggi:0,tartufo:0},
- rec:['marinara','margherita'],up:{},st:{},rate:0,last:Date.now(),tut:0,mute:0,
- stats:{earn:0,served:0,lost:0,total:0}});
+ rec:['marinara','margherita'],prep:1,up:{},st:{},rate:0,last:Date.now(),tut:0,mute:0,
+ stats:{earn:0,served:0,lost:0,waste:0,total:0}});
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
 const L=k=>S.up[k]||0, SL=k=>S.st[k]||0;
 let custs=[],ovens=[],counter=[],spawnT=2,cid=0,ev=null,evT=0,staffT={pizzaiolo:0,cameriere:0,manager:0},paused=false,evDone=false;
 
 const nOvens=()=>2+L('forno'), maxC=()=>3+L('tavoli'), maxCounter=6;
+const life=()=>14+4*L('scalda'); // secondi prima che una pizza pronta si freddi
 const cookMul=()=>Math.pow(.88,L('legna'));
 const qMul=()=>1+.1*L('qualita');
 const fmt=n=>'€'+(n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n>=100?Math.floor(n):n.toFixed(2).replace('.',','));
@@ -274,7 +287,7 @@ function spawn(critic){
 }
 function serve(ci,auto){
  const c=custs[ci];if(!c||c.gone)return false;
- const pi=counter.indexOf(c.o);
+ const pi=counter.findIndex(x=>x.id===c.o);
  if(pi<0){if(!auto){toast(`Serve una ${R[c.o].n}!`);sBad();shake(c.id)}return false}
  counter.splice(pi,1);popIdx=-1;
  const ratio=c.p/c.m, r=R[c.o];
@@ -287,13 +300,13 @@ function serve(ci,auto){
  render();return true;
 }
 function serveFromCounter(i){
- const id=counter[i];const ci=custs.findIndex(c=>!c.gone&&c.o===id);
+ const id=counter[i].id;const ci=custs.findIndex(c=>!c.gone&&c.o===id);
  if(ci<0){toast('Nessuno ha ordinato questa pizza');sBad();return}
  serve(ci);
 }
 function pending(){ // ordini non ancora coperti da bancone o forni
  const need={};custs.forEach(c=>{if(!c.gone)need[c.o]=(need[c.o]||0)+1});
- counter.forEach(id=>need[id]&&need[id]--);ovens.forEach(o=>o&&need[o.id]&&need[o.id]--);
+ counter.forEach(x=>need[x.id]&&need[x.id]--);ovens.forEach(o=>o&&need[o.id]&&need[o.id]--);
  return need;
 }
 function restock(k,q,silent){const pr=ING[k].c*q*(q>=50?.9:1);if(S.money<pr){if(!silent){toast('Soldi insufficienti');sBad()}return false}S.money-=pr;S.inv[k]+=q;if(!silent){sTap();renderSheet()}render();return true}
@@ -308,10 +321,14 @@ function tick(dt){
  if(spawnT<=0){spawn();const base=7/(1+.18*L('insegna'))/(.55+.12*S.rep)*Math.pow(S.price,2.2);spawnT=base*(ev&&ev.id==='tv'?.45:1)*(.7+Math.random()*.6)}
  custs.forEach(c=>{if(c.gone)return;c.p-=dt;if(c.p<=0){c.gone=1;S.stats.lost++;S.rep=Math.max(1,S.rep-(c.critic?.6:.15));floatAt(c.id,'😠',true);sBad();setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},350)}});
  // forni
- ovens.forEach((o,i)=>{if(!o)return;o.t+=dt;if(o.t>=o.d&&counter.length<maxCounter){counter.push(o.id);popIdx=counter.length-1;ovens[i]=null;beep(1000,.05,'triangle');render()}});
+ ovens.forEach((o,i)=>{if(!o)return;o.t+=dt;if(o.t>=o.d&&counter.length<maxCounter){counter.push({id:o.id,a:0});popIdx=counter.length-1;ovens[i]=null;beep(1000,.05,'triangle');render()}});
+ // pizze sul bancone che si freddano
+ counter.forEach(x=>x.a+=dt);
+ const cold=counter.filter(x=>x.a>=life());
+ if(cold.length){counter=counter.filter(x=>x.a<life());S.stats.waste=(S.stats.waste||0)+cold.length;popIdx=-1;toast(cold.length>1?`${cold.length} pizze fredde buttate 🗑️`:`${R[cold[0].id].n} fredda: buttata 🗑️`);sBad();render()}
  // staff
  const pz=SL('pizzaiolo');if(pz){staffT.pizzaiolo-=dt;if(staffT.pizzaiolo<=0){staffT.pizzaiolo=Math.max(.6,3.4-.65*(pz-1));const need=pending();Object.keys(need).find(id=>need[id]>0&&bake(id,true))}}
- const cm=SL('cameriere');if(cm){staffT.cameriere-=dt;if(staffT.cameriere<=0){staffT.cameriere=Math.max(.5,3-.6*(cm-1));const ci=custs.findIndex(c=>!c.gone&&counter.includes(c.o));if(ci>=0)serve(ci,true)}}
+ const cm=SL('cameriere');if(cm){staffT.cameriere-=dt;if(staffT.cameriere<=0){staffT.cameriere=Math.max(.5,3-.6*(cm-1));const ci=custs.findIndex(c=>!c.gone&&counter.some(x=>x.id===c.o));if(ci>=0)serve(ci,true)}}
  if(SL('manager')){staffT.manager-=dt;if(staffT.manager<=0){staffT.manager=2;neededIng().forEach(k=>{if(S.inv[k]<5)restock(k,10,true)})}}
  // rendita media per i guadagni offline
  if(pz&&cm)S.rate=S.rate*.995+(S.stats.earn/Math.max(1,S.t))*.005;
@@ -325,16 +342,28 @@ function startEvent(){
  $('#event').style.display='block';
 }
 function endDay(){
+ // fine giornata: clienti a casa, forni spenti, pizze avanzate buttate
+ const left=counter.length+ovens.filter(Boolean).length;S.stats.waste=(S.stats.waste||0)+left;
+ custs=[];ovens=[];counter=[];ev=null;$('#event').style.display='none';
  const wages=Object.keys(STAFF).reduce((a,k)=>a+STAFF[k].w*SL(k),0);
  S.money-=wages;
  const s=S.stats;paused=true;
  modal(`<div class="big">🌙</div><h3>Fine del giorno ${S.day}</h3>
- <table><tr><td>🍕 Pizze servite</td><td>${s.served}</td></tr><tr><td>😠 Clienti persi</td><td>${s.lost}</td></tr>
+ <table><tr><td>🍕 Pizze servite</td><td>${s.served}</td></tr><tr><td>😠 Clienti persi</td><td>${s.lost}</td></tr><tr><td>🗑️ Pizze sprecate</td><td>${s.waste||0}</td></tr>
  <tr><td>💰 Incassi</td><td>${fmt(s.earn)}</td></tr><tr><td>👥 Stipendi</td><td>-${fmt(wages)}</td></tr>
  <tr><td><b>Utile</b></td><td>${fmt(s.earn-wages)}</td></tr><tr><td>⭐ Reputazione</td><td>${S.rep.toFixed(1)}/5</td></tr></table>
- <p>${tipOfDay()}</p><button class="btn" id="mok">Apri il giorno ${S.day+1} ☀️</button>`,()=>{
-  S.day++;S.t=0;evDone=false;S.stats.earn=0;S.stats.served=0;S.stats.lost=0;save();
+ <p>${tipOfDay()}</p><button class="btn" id="mok">Prepara il giorno ${S.day+1} 🛠️</button>`,()=>{
+  S.day++;S.t=0;evDone=false;S.stats.earn=0;S.stats.served=0;S.stats.lost=0;S.stats.waste=0;S.prep=1;save();
  });
+}
+function renderClosed(){
+ const c=$('#closed');c.classList.toggle('on',!!S.prep);if(!S.prep)return;
+ const low=neededIng().filter(k=>S.inv[k]<5).map(k=>ING[k].e+' '+ING[k].n);
+ const wages=Object.keys(STAFF).reduce((a,k)=>a+STAFF[k].w*SL(k),0);
+ c.innerHTML=`<div class="box"><h3>🌙 Pizzeria chiusa</h3><p>Preparati per il <b>giorno ${S.day}</b>: usa i pulsanti in basso.</p><ul>
+ <li>🧺 ${low.length?'<b>Scorte basse:</b> '+low.join(', '):'Dispensa a posto ✔'}</li>
+ <li>🛠️ Migliora forni, locale e prezzi</li><li>👨‍🍳 Staff${wages?' · stipendi '+fmt(wages)+'/giorno':': nessuno assunto'}</li><li>📖 Nuove ricette da sbloccare</li></ul>
+ <button class="btn" id="openDay">☀️ Apri il giorno ${S.day}</button></div>`;
 }
 function tipOfDay(){
  if(S.stats.lost>S.stats.served/3)return 'Troppi clienti persi: prova un forno in più o assumi un pizzaiolo.';
@@ -349,17 +378,18 @@ function render(){
  // clienti
  const st=$('#street');
  st.innerHTML=Array.from({length:maxC()},(_,i)=>{const c=custs[i];if(!c)return '<div class="slot"></div>';
-  const ratio=c.p/c.m,ready=counter.includes(c.o);
+  const ratio=c.p/c.m,ready=counter.some(x=>x.id===c.o);
   const nw=!seen.has(c.id);seen.add(c.id);
   return `<div class="slot"><div class="cust ${nw?'new':''} ${ready?'ready':''} ${c.gone?'leaving':''}" data-c="${c.id}">
    <div class="bubble">${pizza(c.o,34)}<b>${R[c.o].n}</b></div>
    <div class="head" style="background:${c.bg}">${c.critic?'<span class="vip">👑</span>':''}${c.f}<span class="mood">${ratio>.6?'😋':ratio>.3?'😐':'😤'}</span></div>
    <div class="pat"><i style="width:${ratio*100}%;background:${ratio>.6?'#2f9e44':ratio>.3?'#f4a100':'#d62828'}"></i></div></div></div>`}).join('');
  // bancone
- $('#counter').innerHTML='<span class="lbl">Bancone · tocca una pizza per servirla</span>'+Array.from({length:maxCounter},(_,i)=>counter[i]?`<button class="cp ${i===popIdx?'pop':''}" data-p="${i}" aria-label="${R[counter[i]].n}">${pizza(counter[i],46)}</button>`:'<div class="cp empty"></div>').join('');
+ $('#counter').innerHTML='<span class="lbl">Bancone · tocca una pizza per servirla</span>'+Array.from({length:maxCounter},(_,i)=>counter[i]?`<button class="cp ${i===popIdx?'pop':''}" data-p="${i}" aria-label="${R[counter[i].id].n}">${pizza(counter[i].id,42)}</button>`:'<div class="cp empty"></div>').join('');
  // forni
  $('#kitchen').innerHTML=Array.from({length:nOvens()},(_,i)=>{const o=ovens[i];
   return `<div class="oven ${o?'on':''} ${o&&o.t>=o.d?'done':''}"><div class="dome"><div class="mouth">${o?pizza(o.id,30):''}</div></div><div class="base"></div><div class="prog"><i data-o="${i}" style="width:${o?Math.min(100,o.t/o.d*100):0}%"></i></div></div>`}).join('');
+ renderClosed();
  // menu
  const need=pending();
  $('#menu').innerHTML=S.rec.map(id=>`<button class="rb ${canBake(id)?'':'no'} ${need[id]>0?'want':''}" data-r="${id}">${pizza(id,46)}${R[id].n}<small>${fmt(R[id].p*S.price*qMul())}</small></button>`).join('');
@@ -371,6 +401,7 @@ function update(){
  $('#sv').style.width=(S.rep/5*100)+'%';
  $('#dv').textContent=`G${S.day} · ${Math.max(0,Math.ceil(DAY-S.t))}s`;
  document.querySelectorAll('[data-o]').forEach(el=>{const o=ovens[el.dataset.o];el.style.width=(o?Math.min(100,o.t/o.d*100):0)+'%'});
+ document.querySelectorAll('.cp[data-p]').forEach(el=>{const x=counter[el.dataset.p];if(!x)return;const f=Math.max(0,1-x.a/life());el.style.setProperty('--f',f*100+'%');el.style.setProperty('--fc',f>.5?'#2f9e44':f>.25?'#f4a100':'#d62828');el.classList.toggle('cold',f<.25)});
  document.querySelectorAll('.cust').forEach(el=>{const c=custs.find(x=>x.id==el.dataset.c);if(!c)return;const r=Math.max(0,c.p/c.m);const b=el.querySelector('.pat i');b.style.width=r*100+'%';b.style.background=r>.6?'#2f9e44':r>.3?'#f4a100':'#d62828';el.querySelector('.mood').textContent=r>.6?'😋':r>.3?'😐':'😤'});
  $('#dotD').style.display=neededIng().some(k=>S.inv[k]<3)?'block':'none';
 }
@@ -420,6 +451,7 @@ function closeModal(){$('#modal').classList.remove('open');const f=onClose;onClo
 // ---------- eventi input ----------
 document.addEventListener('pointerdown',e=>{
  const t=e.target.closest('[data-r],[data-p],[data-c]');if(!t||paused)return;
+ if(S.prep){toast('La pizzeria è chiusa: prima apri la giornata ☀️');return}
  if(t.dataset.r)bake(t.dataset.r);
  else if(t.dataset.p)serveFromCounter(+t.dataset.p);
  else if(t.dataset.c){const ci=custs.findIndex(c=>c.id==t.dataset.c);if(ci>=0)serve(ci)}
@@ -427,6 +459,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.id==='mok')return closeModal();
+ if(t.id==='openDay'){S.prep=0;S.t=0;spawnT=1.2;openSheet(null);save();render();toast('☀️ Si apre! Arrivano i clienti');sCash();return}
  if(t.dataset.t)return openSheet(t.dataset.t);
  if(t.hasAttribute('data-close'))return openSheet(null);
  if(t.id==='gear')return settings();
@@ -441,7 +474,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='pr'){S.price=e.target.value/100;e.target.previousElementSibling.textContent=`🏷️ Prezzi: ${e.target.value}%`;render()}});
 function settings(){modal(`<div class="big">⚙️</div><h3>Impostazioni</h3><p>Giorno ${S.day} · Incassi totali ${fmt(S.stats.total)}</p><button class="btn y" id="mute">${S.mute?'🔇 Suoni spenti':'🔊 Suoni accesi'}</button><button class="btn y" id="reset">🔄 Ricomincia da capo</button><button class="btn" id="mok">Chiudi</button>`)}
 function intro(){modal(`<div class="big">🍕</div><h3>Benvenuto nella tua pizzeria!</h3>
- <p>1. Tocca una <b>pizza in basso</b> per infornarla.</p><p>2. Quando è cotta va sul <b>bancone</b>: toccala per servirla al cliente.</p><p>3. Reinvesti gli incassi: ingredienti, forni, ricette e staff.</p><p>I clienti non aspettano per sempre! 😤</p>
+ <p>1. Tocca una <b>pizza in basso</b> per infornarla.</p><p>2. Quando è cotta va sul <b>bancone</b>: toccala per servirla al cliente.</p><p>3. Servila in fretta: dopo un po' <b>si fredda</b> e va buttata! 🥶</p><p>4. Tra un giorno e l'altro reinvesti gli incassi: ingredienti, forni, ricette e staff.</p><p>I clienti non aspettano per sempre! 😤</p>
  <button class="btn" id="mok">Apriamo! 🔥</button>`,()=>{S.tut=1;save()})}
 
 // ---------- salvataggio & offline ----------
@@ -450,14 +483,14 @@ setInterval(save,5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else offline()});
 function offline(){
  const sec=(Date.now()-S.last)/1000;S.last=Date.now();
- if(sec<60||!SL('pizzaiolo')||!SL('cameriere')||S.rate<=0)return;
+ if(sec<60||S.prep||!SL('pizzaiolo')||!SL('cameriere')||S.rate<=0)return;
  const earn=S.rate*Math.min(sec,7200)*.4;S.money+=earn;S.stats.total+=earn;
  modal(`<div class="big">🛵</div><h3>Bentornato!</h3><p>Mentre eri via (${Math.round(Math.min(sec,7200)/60)} min) lo staff ha incassato</p><h3>${fmt(earn)}</h3><button class="btn" id="mok">Grazie ragazzi! 🙌</button>`,save);
 }
 
 // ---------- loop ----------
 let prev=performance.now();
-function loop(now){const dt=Math.min(.25,(now-prev)/1000);prev=now;if(!paused&&!document.hidden)tick(dt);requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.25,(now-prev)/1000);prev=now;if(!paused&&!S.prep&&!document.hidden)tick(dt);requestAnimationFrame(loop)}
 render();
 if(!S.tut)intro();else offline();
 requestAnimationFrame(loop);
