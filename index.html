@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#5a240c;font-family:Fredoka,"Baloo 2",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);overflow:hidden;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--cream);position:relative;overflow:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--cream);position:relative;overflow:hidden;overflow:clip;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 
 /* HUD */
 #hud{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--red);border-bottom:4px solid var(--ink);color:#fff}
@@ -149,6 +149,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #toast.show{opacity:1}
 .shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.flour{vertical-align:-.12em}.card .ic .flour{width:1.2em;height:1.2em}
 @media (max-width:380px){.pill{font-size:14px;padding:2px 7px;border-width:2px}.starbar{font-size:12px}#day{font-size:12px}#gear{width:34px;height:34px;font-size:16px}#hud{gap:4px;padding:6px}}
 @media (max-height:700px){.head{width:48px;height:48px;font-size:28px}#street{padding-top:30px}.oven,.dome{width:64px}.dome{height:50px}.base{width:72px}.prog{width:60px}#counter{height:70px}.rb{width:72px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -191,7 +192,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 {
 // ---------- dati ----------
 const ING={
- impasto:{n:'Impasto',e:'🥖',c:.5},
+ impasto:{n:'Farina',e:'<svg class="flour" viewBox="0 0 64 64" width="1em" height="1em" aria-label="Farina"><path d="M14 16 L50 16 L54 58 Q54 61 51 61 L13 61 Q10 61 10 58 Z" fill="#f6ecd6" stroke="#3a1a08" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 16 L18 5 L46 5 L50 16 Z" fill="#e9d9b6" stroke="#3a1a08" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 5 L24 16 M32 5 L32 16 M42 5 L40 16" stroke="#3a1a08" stroke-width="2"/><rect x="16" y="26" width="32" height="24" rx="5" fill="#2f9e44" stroke="#3a1a08" stroke-width="2.5"/><path d="M32 46 L32 31" stroke="#ffd23f" stroke-width="2.5" stroke-linecap="round"/><g fill="#ffd23f"><ellipse cx="28.5" cy="34" rx="2.6" ry="1.6" transform="rotate(35 28.5 34)"/><ellipse cx="35.5" cy="34" rx="2.6" ry="1.6" transform="rotate(-35 35.5 34)"/><ellipse cx="28.5" cy="39" rx="2.6" ry="1.6" transform="rotate(35 28.5 39)"/><ellipse cx="35.5" cy="39" rx="2.6" ry="1.6" transform="rotate(-35 35.5 39)"/><ellipse cx="32" cy="29.5" rx="1.6" ry="2.6"/></g><circle cx="20" cy="56" r="1.3" fill="#fff"/><circle cx="44" cy="55" r="1.1" fill="#fff"/></svg>',c:.5}, // pacco di farina disegnato (non esiste un'emoji)
  pomodoro:{n:'Pomodoro',e:'🍅',c:.4},
  mozzarella:{n:'Mozzarella',e:'🧀',c:.8},
  salame:{n:'Salame piccante',e:'🌶️',c:1},
