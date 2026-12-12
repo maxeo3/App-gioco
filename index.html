@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#d62828">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pizzeria Tycoon</title>
-<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Un pulsante Chiama fa arrivare subito un nuovo cliente, e il Volantinaggio ne accorcia la ricarica. Genere tycoon / idle con guadagni anche quando non giochi.">
+<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Un pulsante Chiama fa arrivare subito un nuovo cliente, e il Volantinaggio ne accorcia la ricarica. Si possono aprire nuove sedi in altri quartieri (porto, università, collina, stazione, lungomare) che incassano da sole. Genere tycoon / idle con guadagni anche quando non giochi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -29,9 +29,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 /* scene */
 #scene{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden;
  background:
-  repeating-linear-gradient(90deg,#ffe3a6 0 26px,#ffd98c 26px 52px)}
+  repeating-linear-gradient(90deg,var(--w1,#ffe3a6) 0 26px,var(--w2,#ffd98c) 26px 52px)}
 #event{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--cheese);border:3px solid var(--ink);border-radius:14px;padding:2px 12px;font-weight:700;font-size:14px;z-index:5;box-shadow:0 3px 0 var(--ink);white-space:nowrap;display:none}
-#sign{position:absolute;top:22px;z-index:0;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--basil);color:#fff;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;font-weight:700;box-shadow:0 5px 0 var(--ink);white-space:nowrap;letter-spacing:1px}
+#sign{position:absolute;top:22px;z-index:0;left:calc(50% - 30px);transform:translateX(-50%) rotate(-2deg);background:var(--sg,var(--basil));color:#fff;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;font-weight:700;box-shadow:0 5px 0 var(--ink);white-space:nowrap;letter-spacing:1px}
 #sign:before,#sign:after{content:"";position:absolute;top:-22px;width:3px;height:20px;background:var(--ink);left:24px}#sign:after{left:auto;right:24px}
 #call{position:absolute;right:8px;top:8px;z-index:6;width:64px;height:64px;border-radius:50%;background:var(--cheese);border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;overflow:hidden}
 #call span{font-size:24px;line-height:1.1}
@@ -72,9 +72,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .cp:active{transform:scale(.9)}
 @keyframes pop{from{transform:scale(.3)}60%{transform:scale(1.15)}}
 
-#closed{position:absolute;inset:0;background:rgba(40,15,3,.55);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
+#closed{position:absolute;inset:0;background:rgba(40,15,3,.55);z-index:10;display:none;padding:12px 16px;overflow-y:auto}
 #closed.on{display:flex}
-#closed .box{background:var(--cream);border:4px solid var(--ink);border-radius:22px;padding:14px 16px;max-width:340px;width:100%;box-shadow:0 8px 0 var(--ink);text-align:center}
+#closed .box{margin:auto;background:var(--cream);border:4px solid var(--ink);border-radius:22px;padding:14px 16px;max-width:340px;width:100%;box-shadow:0 8px 0 var(--ink);text-align:center}
 #closed h3{margin:0 0 4px;font-size:24px;line-height:1.1}#closed p{margin:4px 0;font-size:15px}
 #closed ul{list-style:none;padding:0;margin:8px 0;text-align:left;font-size:15px}#closed li{padding:3px 0}
 #closed .btn{width:100%;font-size:20px;margin-top:6px;min-height:54px}
@@ -101,7 +101,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .rb.no{opacity:.45;filter:grayscale(.6)}
 .rb.want{background:#ffd23f}
 #nav{display:flex;background:var(--ink);padding:6px 6px 8px;gap:6px}
-#nav button{flex:1;color:#fff;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:12px;min-height:48px;position:relative}
+#nav button{flex:1;color:#fff;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:12px;min-height:48px;position:relative}
 #nav button span{font-size:22px;line-height:1.1}
 #nav button.act{background:var(--red)}
 #nav .dot{position:absolute;top:2px;right:18%;width:12px;height:12px;border-radius:50%;background:var(--cheese);border:2px solid var(--ink);display:none}
@@ -150,8 +150,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .flour{vertical-align:-.12em}.card .ic .flour{width:1.2em;height:1.2em}
-@media (max-width:380px){.pill{font-size:14px;padding:2px 7px;border-width:2px}.starbar{font-size:12px}#day{font-size:12px}#gear{width:34px;height:34px;font-size:16px}#hud{gap:4px;padding:6px}}
-@media (max-height:700px){.head{width:48px;height:48px;font-size:28px}#street{padding-top:30px}.oven,.dome{width:64px}.dome{height:50px}.base{width:72px}.prog{width:60px}#counter{height:70px}.rb{width:72px}}
+@media (max-width:380px){#nav{gap:2px;padding-inline:3px}#nav button{font-size:10px}#sign{font-size:16px}.pill{font-size:14px;padding:2px 7px;border-width:2px}.starbar{font-size:12px}#day{font-size:12px}#gear{width:34px;height:34px;font-size:16px}#hud{gap:4px;padding:6px}}
+@media (max-height:700px){#closed .box{padding:10px 12px}#closed h3{font-size:20px}#closed p,#closed ul{font-size:13px}#closed li{padding:1px 0}#closed .btn{min-height:46px;font-size:18px}.head{width:48px;height:48px;font-size:28px}#street{padding-top:30px}.oven,.dome{width:64px}.dome{height:50px}.base{width:72px}.prog{width:60px}#counter{height:70px}.rb{width:72px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -179,10 +179,12 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <button data-t="migliora"><span>🛠️</span>Migliora</button>
   <button data-t="staff"><span>👨‍🍳</span>Staff</button>
   <button data-t="ricette"><span>📖</span>Ricette</button>
+  <button data-t="sedi"><span>🏙️</span>Sedi</button>
  </nav>
  <section class="sheet" id="sh-dispensa"><h2>🧺 Dispensa <button data-close>✕</button></h2><div class="body"></div></section>
  <section class="sheet" id="sh-migliora"><h2>🛠️ Migliora <button data-close>✕</button></h2><div class="body"></div></section>
  <section class="sheet" id="sh-staff"><h2>👨‍🍳 Staff <button data-close>✕</button></h2><div class="body"></div></section>
+ <section class="sheet" id="sh-sedi"><h2>🏙️ Sedi <button data-close>✕</button></h2><div class="body"></div></section>
  <section class="sheet" id="sh-ricette"><h2>📖 Ricette <button data-close>✕</button></h2><div class="body"></div></section>
  <div id="modal"><div class="box"></div></div>
  <div id="toast"></div>
@@ -232,13 +234,46 @@ const BGS=['#8ecae6','#ffb4a2','#b5e48c','#cdb4db','#ffd6a5','#a0c4ff','#fdffb6'
 const DAY=120, KEY='pizzeria-tycoon-v1';
 
 // ---------- stato ----------
-const fresh=()=>({money:60,rep:3,day:1,t:0,price:1,
- inv:{impasto:12,pomodoro:12,mozzarella:8,salame:0,funghi:0,prosciutto:0,olive:0,formaggi:0,tartufo:0},
- rec:['marinara','margherita'],prep:1,up:{},st:{},rate:0,last:Date.now(),tut:0,mute:0,
- stats:{earn:0,served:0,lost:0,waste:0,total:0}});
+// quartieri: sp = intervallo tra i clienti (più basso = più clienti), pa = pazienza,
+// ps = quanto pesano i prezzi alti, pay = quanto spendono (prezzo e mance)
+const Q={
+ centro:{n:'Centro storico',e:'⛲',cost:0,sp:1,pa:1,ps:2.2,pay:1,d:'Equilibrato: il posto giusto per cominciare',w:['#ffe3a6','#ffd98c'],sg:'#2f9e44'},
+ porto:{n:'Porto',e:'⚓',cost:800,sp:.8,pa:.85,ps:2.2,pay:.95,d:'Marinai affamati: tanti clienti, ma poca pazienza',w:['#d4ecf9','#bfe0f4'],sg:'#1d5fa8'},
+ universita:{n:'Università',e:'🎓',cost:2000,sp:.65,pa:1,ps:3.2,pay:.85,d:'Folla di studenti: tantissimi clienti, ma attenti ai prezzi',w:['#ece2fa','#ddd0f4'],sg:'#7b3fa0'},
+ collina:{n:'Collina',e:'🌳',cost:4500,sp:1.3,pa:1.3,ps:1.4,pay:1.35,d:'Quartiere elegante: pochi clienti, pazienti e generosi',w:['#e4f4d8','#d2eac0'],sg:'#3d7a2a'},
+ stazione:{n:'Stazione',e:'🚉',cost:9000,sp:.55,pa:.7,ps:2.2,pay:1.05,d:'Viaggiatori di corsa: un fiume di clienti, pochissima pazienza',w:['#eeeeee','#dedede'],sg:'#4a4a4a'},
+ lungomare:{n:'Lungomare',e:'🏖️',cost:18000,sp:.8,pa:1.15,ps:1.5,pay:1.6,d:'Turisti in vacanza: spendono tanto e lasciano mance ricche',w:['#fff1c9','#ffe29a'],sg:'#e07a00'}
+};
+// ogni sede nuova parte con una piccola scorta di base
+const newShop=()=>({up:{},st:{},rep:3,price:1,inv:Object.fromEntries(Object.keys(ING).map(k=>[k,{impasto:12,pomodoro:12,mozzarella:8}[k]||0]))});
+const fresh=()=>({money:60,day:1,t:0,cur:'centro',shops:{centro:newShop()},
+ rec:['marinara','margherita'],prep:1,last:Date.now(),tut:0,mute:0,
+ stats:{earn:0,served:0,lost:0,waste:0,other:0,total:0}});
 let S;
-try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
-const L=k=>S.up[k]||0, SL=k=>S.st[k]||0;
+try{
+ const raw=JSON.parse(localStorage.getItem(KEY))||{};
+ if(raw.day&&!raw.shops){ // salvataggio della versione con una sola pizzeria
+  raw.shops={centro:{up:raw.up||{},st:raw.st||{},inv:raw.inv||{},rep:raw.rep??3,price:raw.price??1}};raw.cur='centro';
+  ['up','st','inv','rep','price','rate'].forEach(k=>delete raw[k]);
+ }
+ S=Object.assign(fresh(),raw);
+}catch(e){S=fresh()}
+Object.values(S.shops).forEach(sh=>{sh.inv=sh.inv||{};Object.keys(ING).forEach(k=>sh.inv[k]=sh.inv[k]||0)});
+if(!S.shops[S.cur])S.cur='centro';
+const P=()=>S.shops[S.cur], QC=()=>Q[S.cur];
+const L=k=>P().up[k]||0, SL=k=>P().st[k]||0;
+const pzInt=l=>Math.max(.6,3.4-.65*(l-1)), cmInt=l=>Math.max(.5,3-.6*(l-1));
+// secondi medi tra un cliente e l'altro in una sede
+const spawnBase=(sh,q)=>7/(1+.18*(sh.up.insegna||0))/(.55+.12*sh.rep)*Math.pow(sh.price,q.ps)*q.sp;
+const allWages=()=>Object.values(S.shops).reduce((a,sh)=>a+Object.keys(STAFF).reduce((b,k)=>b+STAFF[k].w*(sh.st[k]||0),0),0);
+// guadagno al secondo di una sede che lavora da sola (serve almeno un pizzaiolo e un cameriere)
+function autoRate(k){
+ const sh=S.shops[k],q=Q[k],pz=sh.st.pizzaiolo||0,cm=sh.st.cameriere||0;if(!pz||!cm)return 0;
+ const rs=S.rec.map(id=>R[id]),avgP=rs.reduce((a,r)=>a+r.p,0)/rs.length,avgT=rs.reduce((a,r)=>a+r.t,0)/rs.length;
+ const oven=(2+(sh.up.forno||0))/(avgT*Math.pow(.88,sh.up.legna||0));
+ const thr=Math.min(1/spawnBase(sh,q),1/pzInt(pz),1/cmInt(cm),oven);
+ return thr*avgP*sh.price*(1+.1*(sh.up.qualita||0))*q.pay*1.2*.75; // +20% di mance, 75% = margine al netto degli ingredienti
+}
 let callCd=0;
 const callTime=()=>4-.6*L('volantini'); // secondi di attesa tra una chiamata e l'altra (da 4s fino a 1s)
 let custs=[],ovens=[],counter=[],spawnT=2,cid=0,ev=null,evT=0,staffT={pizzaiolo:0,cameriere:0,manager:0},paused=false,evDone=false;
@@ -247,7 +282,7 @@ const nOvens=()=>2+L('forno'), maxC=()=>3+L('tavoli'), maxCounter=6;
 const life=()=>14+4*L('scalda'); // secondi prima che una pizza pronta si freddi
 const cookMul=()=>Math.pow(.88,L('legna'));
 const qMul=()=>1+.1*L('qualita');
-const fmt=n=>'€'+(n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n>=100?Math.floor(n):n.toFixed(2).replace('.',','));
+const fmt=n=>n<0?'-'+fmt(-n):'€'+(n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n>=100?Math.floor(n):n.toFixed(2).replace('.',','));
 const cost=(def,l)=>Math.round(def.b*Math.pow(def.m,l));
 const $=s=>document.querySelector(s);
 
@@ -276,13 +311,13 @@ function pizza(id,s=44){
 }
 
 // ---------- logica ----------
-function canBake(id){const r=R[id];return Object.entries(r.ing).every(([k,v])=>S.inv[k]>=v)}
+function canBake(id){const r=R[id];return Object.entries(r.ing).every(([k,v])=>P().inv[k]>=v)}
 function freeOven(){for(let i=0;i<nOvens();i++)if(!ovens[i])return i;return -1}
 function bake(id,auto){
  const o=freeOven();
  if(o<0){if(!auto){toast('Forni pieni! 🔥');sBad()}return false}
  if(!canBake(id)){if(!auto){toast('Mancano ingredienti: vai in Dispensa 🧺');sBad()}return false}
- Object.entries(R[id].ing).forEach(([k,v])=>S.inv[k]-=v);
+ Object.entries(R[id].ing).forEach(([k,v])=>P().inv[k]-=v);
  ovens[o]={id,t:0,d:R[id].t*cookMul()};
  if(!auto)sTap();
  render();return true;
@@ -290,9 +325,9 @@ function bake(id,auto){
 function spawn(critic){
  if(custs.length>=maxC())return false;
  // preferenza per le ricette più ricche man mano che crescono le stelle
- const pool=S.rec.map(id=>R[id]);const w=pool.map((r,i)=>1+i*.35*(S.rep/3));
+ const pool=S.rec.map(id=>R[id]);const w=pool.map((r,i)=>1+i*.35*(P().rep/3));
  let x=Math.random()*w.reduce((a,b)=>a+b),k=0;while(x>w[k]){x-=w[k];k++}
- const pat=(22+5*L('arredo'))*(critic?.8:1)*(S.price>1.3?.9:1);
+ const pat=(22+5*L('arredo'))*(critic?.8:1)*(P().price>1.3?.9:1)*QC().pa;
  custs.push({id:++cid,o:pool[k].id,p:pat,m:pat,f:critic?'🧐':FACES[Math.random()*FACES.length|0],bg:BGS[Math.random()*BGS.length|0],critic});
  render();return true;
 }
@@ -302,9 +337,9 @@ function serve(ci,auto){
  if(pi<0){if(!auto){toast(`Serve una ${R[c.o].n}!`);sBad();shake(c.id)}return false}
  counter.splice(pi,1);popIdx=-1;
  const ratio=c.p/c.m, r=R[c.o];
- const pay=r.p*S.price*qMul(), tip=pay*.35*ratio*(S.rep/5)*qMul();
+ const pay=r.p*P().price*qMul()*QC().pay, tip=pay*.35*ratio*(P().rep/5)*qMul();
  const tot=pay+tip; S.money+=tot; S.stats.earn+=tot; S.stats.total+=tot; S.stats.served++;
- let dr=.06*ratio-(S.price-1)*.05; if(c.critic)dr+=.5; S.rep=Math.min(5,Math.max(1,S.rep+dr));
+ let dr=.06*ratio-(P().price-1)*.05; if(c.critic)dr+=.5; P().rep=Math.min(5,Math.max(1,P().rep+dr));
  c.gone=1; floatAt(c.id,'+'+fmt(tot)); sCash();
  if(c.critic)toast('Il critico è entusiasta! ⭐');
  setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},350);
@@ -320,7 +355,7 @@ function pending(){ // ordini non ancora coperti da bancone o forni
  counter.forEach(x=>need[x.id]&&need[x.id]--);ovens.forEach(o=>o&&need[o.id]&&need[o.id]--);
  return need;
 }
-function restock(k,q,silent){const pr=ING[k].c*q*(q>=50?.9:1);if(S.money<pr){if(!silent){toast('Soldi insufficienti');sBad()}return false}S.money-=pr;S.inv[k]+=q;if(!silent){sTap();renderSheet()}render();return true}
+function restock(k,q,silent){const pr=ING[k].c*q*(q>=50?.9:1);if(S.money<pr){if(!silent){toast('Soldi insufficienti');sBad()}return false}S.money-=pr;P().inv[k]+=q;if(!silent){sTap();renderSheet()}render();return true}
 
 function tick(dt){
  S.t+=dt;
@@ -330,8 +365,8 @@ function tick(dt){
  // clienti
  callCd=Math.max(0,callCd-dt);
  spawnT-=dt;
- if(spawnT<=0){spawn();const base=7/(1+.18*L('insegna'))/(.55+.12*S.rep)*Math.pow(S.price,2.2);spawnT=base*(ev&&ev.id==='tv'?.45:1)*(.7+Math.random()*.6)}
- custs.forEach(c=>{if(c.gone)return;c.p-=dt;if(c.p<=0){c.gone=1;S.stats.lost++;S.rep=Math.max(1,S.rep-(c.critic?.6:.15));floatAt(c.id,'😠',true);sBad();setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},350)}});
+ if(spawnT<=0){spawn();const base=spawnBase(P(),QC());spawnT=base*(ev&&ev.id==='tv'?.45:1)*(.7+Math.random()*.6)}
+ custs.forEach(c=>{if(c.gone)return;c.p-=dt;if(c.p<=0){c.gone=1;S.stats.lost++;P().rep=Math.max(1,P().rep-(c.critic?.6:.15));floatAt(c.id,'😠',true);sBad();setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},350)}});
  // forni
  ovens.forEach((o,i)=>{if(!o)return;o.t+=dt;if(o.t>=o.d&&counter.length<maxCounter){counter.push({id:o.id,a:0});popIdx=counter.length-1;ovens[i]=null;beep(1000,.05,'triangle');render()}});
  // pizze sul bancone che si freddano
@@ -339,11 +374,11 @@ function tick(dt){
  const cold=counter.filter(x=>x.a>=life());
  if(cold.length){counter=counter.filter(x=>x.a<life());S.stats.waste=(S.stats.waste||0)+cold.length;popIdx=-1;toast(cold.length>1?`${cold.length} pizze fredde buttate 🗑️`:`${R[cold[0].id].n} fredda: buttata 🗑️`);sBad();render()}
  // staff
- const pz=SL('pizzaiolo');if(pz){staffT.pizzaiolo-=dt;if(staffT.pizzaiolo<=0){staffT.pizzaiolo=Math.max(.6,3.4-.65*(pz-1));const need=pending();Object.keys(need).find(id=>need[id]>0&&bake(id,true))}}
- const cm=SL('cameriere');if(cm){staffT.cameriere-=dt;if(staffT.cameriere<=0){staffT.cameriere=Math.max(.5,3-.6*(cm-1));const ci=custs.findIndex(c=>!c.gone&&counter.some(x=>x.id===c.o));if(ci>=0)serve(ci,true)}}
- if(SL('manager')){staffT.manager-=dt;if(staffT.manager<=0){staffT.manager=2;neededIng().forEach(k=>{if(S.inv[k]<5)restock(k,10,true)})}}
- // rendita media per i guadagni offline
- if(pz&&cm)S.rate=S.rate*.995+(S.stats.earn/Math.max(1,S.t))*.005;
+ const pz=SL('pizzaiolo');if(pz){staffT.pizzaiolo-=dt;if(staffT.pizzaiolo<=0){staffT.pizzaiolo=pzInt(pz);const need=pending();Object.keys(need).find(id=>need[id]>0&&bake(id,true))}}
+ const cm=SL('cameriere');if(cm){staffT.cameriere-=dt;if(staffT.cameriere<=0){staffT.cameriere=cmInt(cm);const ci=custs.findIndex(c=>!c.gone&&counter.some(x=>x.id===c.o));if(ci>=0)serve(ci,true)}}
+ if(SL('manager')){staffT.manager-=dt;if(staffT.manager<=0){staffT.manager=2;neededIng().forEach(k=>{if(P().inv[k]<5)restock(k,10,true)})}}
+ // le altre sedi lavorano da sole
+ Object.keys(S.shops).forEach(k=>{if(k===S.cur)return;const e=autoRate(k)*dt;S.money+=e;S.stats.other=(S.stats.other||0)+e;S.stats.total+=e});
  if(S.t>=DAY)endDay();
  update();
 }
@@ -363,30 +398,32 @@ function endDay(){
  // fine giornata: clienti a casa, forni spenti, pizze avanzate buttate
  const left=counter.length+ovens.filter(Boolean).length;S.stats.waste=(S.stats.waste||0)+left;
  custs=[];ovens=[];counter=[];ev=null;$('#event').style.display='none';
- const wages=Object.keys(STAFF).reduce((a,k)=>a+STAFF[k].w*SL(k),0);
+ const wages=allWages(),oth=S.stats.other||0;
  S.money-=wages;
  const s=S.stats;paused=true;
- modal(`<div class="big">🌙</div><h3>Fine del giorno ${S.day}</h3>
+ modal(`<div class="big">🌙</div><h3>Fine del giorno ${S.day}</h3><p>${Q[S.cur].e} ${Q[S.cur].n}</p>
  <table><tr><td>🍕 Pizze servite</td><td>${s.served}</td></tr><tr><td>😠 Clienti persi</td><td>${s.lost}</td></tr><tr><td>🗑️ Pizze sprecate</td><td>${s.waste||0}</td></tr>
- <tr><td>💰 Incassi</td><td>${fmt(s.earn)}</td></tr><tr><td>👥 Stipendi</td><td>-${fmt(wages)}</td></tr>
- <tr><td><b>Utile</b></td><td>${fmt(s.earn-wages)}</td></tr><tr><td>⭐ Reputazione</td><td>${S.rep.toFixed(1)}/5</td></tr></table>
+ <tr><td>💰 Incassi ${Q[S.cur].e}</td><td>${fmt(s.earn)}</td></tr>${Object.keys(S.shops).length>1?`<tr><td>🏙️ Altre sedi</td><td>${fmt(oth)}</td></tr>`:''}<tr><td>👥 Stipendi</td><td>-${fmt(wages)}</td></tr>
+ <tr><td><b>Utile</b></td><td>${fmt(s.earn+oth-wages)}</td></tr><tr><td>⭐ Reputazione</td><td>${P().rep.toFixed(1)}/5</td></tr></table>
  <p>${tipOfDay()}</p><button class="btn" id="mok">Prepara il giorno ${S.day+1} 🛠️</button>`,()=>{
-  S.day++;S.t=0;evDone=false;S.stats.earn=0;S.stats.served=0;S.stats.lost=0;S.stats.waste=0;S.prep=1;save();
+  S.day++;S.t=0;evDone=false;S.stats.earn=0;S.stats.served=0;S.stats.lost=0;S.stats.waste=0;S.stats.other=0;S.prep=1;save();
  });
 }
 function renderClosed(){
  const c=$('#closed');c.classList.toggle('on',!!S.prep);if(!S.prep)return;
- const low=neededIng().filter(k=>S.inv[k]<5).map(k=>ING[k].e+' '+ING[k].n);
- const wages=Object.keys(STAFF).reduce((a,k)=>a+STAFF[k].w*SL(k),0);
+ const low=neededIng().filter(k=>P().inv[k]<5).map(k=>ING[k].e+' '+ING[k].n);
+ const wages=allWages(),n=Object.keys(S.shops).length,others=Object.keys(S.shops).filter(k=>k!==S.cur),auto=others.reduce((a,k)=>a+autoRate(k),0);
  c.innerHTML=`<div class="box"><h3>🌙 Pizzeria chiusa</h3><p>Preparati per il <b>giorno ${S.day}</b>: usa i pulsanti in basso.</p><ul>
+ <li>🏙️ Oggi lavori a: <b>${Q[S.cur].e} ${Q[S.cur].n}</b>${n>1?` · ${others.length>1?`le altre ${others.length} sedi rendono`:`l'altra sede rende`} ${fmt(auto*60)}/min`:' · apri nuove sedi in Sedi'}</li>
  <li>🧺 ${low.length?'<b>Scorte basse:</b> '+low.join(', '):'Dispensa a posto ✔'}</li>
- <li>🛠️ Migliora forni, locale e prezzi</li><li>👨‍🍳 Staff${wages?' · stipendi '+fmt(wages)+'/giorno':': nessuno assunto'}</li><li>📖 Nuove ricette da sbloccare</li></ul>
+ <li>🛠️ Migliora forni, locale e prezzi</li><li>👨‍🍳 Staff${wages?' · stipendi totali '+fmt(wages)+'/giorno':': nessuno assunto'}</li><li>📖 Nuove ricette da sbloccare</li></ul>
  <button class="btn" id="openDay">☀️ Apri il giorno ${S.day}</button></div>`;
 }
 function tipOfDay(){
  if(S.stats.lost>S.stats.served/3)return 'Troppi clienti persi: prova un forno in più o assumi un pizzaiolo.';
  if(!SL('pizzaiolo')&&S.money>300)return 'Hai abbastanza soldi per un pizzaiolo: lavorerà al posto tuo!';
  const nx=REC.find(r=>!S.rec.includes(r.id));if(nx&&S.money>=nx.cost)return `Puoi sbloccare la ${nx.n}: si vende a un prezzo più alto!`;
+ const ns=Object.keys(Q).find(k=>!S.shops[k]);if(ns&&S.money>=Q[ns].cost)return `Hai abbastanza soldi per aprire una sede al ${Q[ns].n} ${Q[ns].e}: guarda in Sedi!`;
  return 'Ottimo lavoro! Reinvesti gli incassi per crescere.';
 }
 
@@ -408,21 +445,23 @@ function render(){
  $('#kitchen').innerHTML=Array.from({length:nOvens()},(_,i)=>{const o=ovens[i];
   return `<div class="oven ${o?'on':''} ${o&&o.t>=o.d?'done':''}"><div class="dome"><div class="mouth">${o?pizza(o.id,30):''}</div></div><div class="base"></div><div class="prog"><i data-o="${i}" style="width:${o?Math.min(100,o.t/o.d*100):0}%"></i></div></div>`}).join('');
  renderClosed();
+ const q=QC(),sc=$('#scene');sc.style.setProperty('--w1',q.w[0]);sc.style.setProperty('--w2',q.w[1]);sc.style.setProperty('--sg',q.sg);
+ $('#sign').textContent=`🍕 ${q.n}`;
  // menu
  const need=pending();
- $('#menu').innerHTML=S.rec.map(id=>`<button class="rb ${canBake(id)?'':'no'} ${need[id]>0?'want':''}" data-r="${id}">${pizza(id,46)}${R[id].n}<small>${fmt(R[id].p*S.price*qMul())}</small></button>`).join('');
+ $('#menu').innerHTML=S.rec.map(id=>`<button class="rb ${canBake(id)?'':'no'} ${need[id]>0?'want':''}" data-r="${id}">${pizza(id,46)}${R[id].n}<small>${fmt(R[id].p*P().price*qMul())}</small></button>`).join('');
  update();
 }
 let lastRender=0;
 function update(){
  $('#mv').textContent=fmt(S.money);
- $('#sv').style.width=(S.rep/5*100)+'%';
+ $('#sv').style.width=(P().rep/5*100)+'%';
  $('#dv').textContent=`G${S.day} · ${Math.max(0,Math.ceil(DAY-S.t))}s`;
  document.querySelectorAll('[data-o]').forEach(el=>{const o=ovens[el.dataset.o];el.style.width=(o?Math.min(100,o.t/o.d*100):0)+'%'});
  document.querySelectorAll('.cp[data-p]').forEach(el=>{const x=counter[el.dataset.p];if(!x)return;const f=Math.max(0,1-x.a/life());el.style.setProperty('--f',f*100+'%');el.style.setProperty('--fc',f>.5?'#2f9e44':f>.25?'#f4a100':'#d62828');el.classList.toggle('cold',f<.25)});
  document.querySelectorAll('.cust').forEach(el=>{const c=custs.find(x=>x.id==el.dataset.c);if(!c)return;const r=Math.max(0,c.p/c.m);const b=el.querySelector('.pat i');b.style.width=r*100+'%';b.style.background=r>.6?'#2f9e44':r>.3?'#f4a100':'#d62828';el.querySelector('.mood').textContent=r>.6?'😋':r>.3?'😐':'😤'});
  const cb=$('#call');cb.classList.toggle('cd',callCd>0);$('#callcd').textContent=Math.ceil(callCd);
- $('#dotD').style.display=neededIng().some(k=>S.inv[k]<3)?'block':'none';
+ $('#dotD').style.display=neededIng().some(k=>P().inv[k]<3)?'block':'none';
 }
 
 function card(ic,title,desc,right){return `<div class="card"><div class="ic">${ic}</div><div class="tx"><b>${title}</b><div>${desc}</div></div>${right}</div>`}
@@ -432,10 +471,10 @@ function renderSheet(){
   const need=new Set(neededIng());
   b.innerHTML='<p class="note">Compra gli ingredienti per le ricette che conosci. Le confezioni da 50 costano il 10% in meno.</p>'+
   Object.entries(ING).filter(([k])=>need.has(k)).map(([k,g])=>card(g.e,g.n,`${fmt(g.c)} l'uno`,
-   `<span class="stock ${S.inv[k]<3?'low':''}">${S.inv[k]}</span><div class="btns"><button class="btn" data-buy="${k}" data-q="10" ${S.money<g.c*10?'disabled':''}>+10 · ${fmt(g.c*10)}</button><button class="btn y" data-buy="${k}" data-q="50" ${S.money<g.c*45?'disabled':''}>+50 · ${fmt(g.c*45)}</button></div>`)).join('');
+   `<span class="stock ${P().inv[k]<3?'low':''}">${P().inv[k]}</span><div class="btns"><button class="btn" data-buy="${k}" data-q="10" ${S.money<g.c*10?'disabled':''}>+10 · ${fmt(g.c*10)}</button><button class="btn y" data-buy="${k}" data-q="50" ${S.money<g.c*45?'disabled':''}>+50 · ${fmt(g.c*45)}</button></div>`)).join('');
  }
  if(openT==='migliora'){
-  b.innerHTML=`<div class="price"><b>🏷️ Prezzi: ${Math.round(S.price*100)}%</b><input type="range" id="pr" min="70" max="170" step="5" value="${Math.round(S.price*100)}" aria-label="Livello prezzi"><div class="row"><span>Più clienti</span><span>Più guadagno a pizza</span></div></div>`+
+  b.innerHTML=`<div class="price"><b>🏷️ Prezzi: ${Math.round(P().price*100)}%</b><input type="range" id="pr" min="70" max="170" step="5" value="${Math.round(P().price*100)}" aria-label="Livello prezzi"><div class="row"><span>Più clienti</span><span>Più guadagno a pizza</span></div></div>`+
   Object.entries(UPG).map(([k,u])=>{const l=L(k),mx=l>=u.max,c=cost(u,l);return card(u.e,`${u.n}<span class="lv">${l}/${u.max}</span>`,u.d+(k==='volantini'?`<br>Ricarica: ${callTime().toFixed(1).replace('.',',')}s${mx?'':' → '+(callTime()-.6).toFixed(1).replace('.',',')+'s'}`:''),
    `<button class="btn" data-up="${k}" ${mx||S.money<c?'disabled':''}>${mx?'MAX':fmt(c)}</button>`)}).join('');
  }
@@ -443,6 +482,14 @@ function renderSheet(){
   b.innerHTML='<p class="note">Lo staff lavora al posto tuo e fa guadagnare anche quando l\'app è chiusa (serve almeno un pizzaiolo e un cameriere). Gli stipendi si pagano a fine giornata.</p>'+
   Object.entries(STAFF).map(([k,u])=>{const l=SL(k),mx=l>=u.max,c=cost(u,l);return card(u.e,`${u.n}<span class="lv">${l?'liv. '+l:'—'}</span>`,`${u.d}<br>Stipendio: ${fmt(u.w)}/giorno`,
    `<button class="btn" data-st="${k}" ${mx||S.money<c?'disabled':''}>${mx?'MAX':(l?'Forma ':'Assumi ')+fmt(c)}</button>`)}).join('');
+ }
+ if(openT==='sedi'){
+  b.innerHTML='<p class="note">Apri pizzerie in altri quartieri: ognuno ha clienti diversi. Lavori in una sede al giorno (si sceglie a pizzeria chiusa); le altre incassano da sole se hanno almeno un pizzaiolo e un cameriere. Ogni sede ha forni, staff, dispensa, prezzi e stelle propri; le ricette valgono ovunque.</p>'+
+  Object.entries(Q).map(([k,q])=>{const sh=S.shops[k];
+   if(!sh)return card(q.e,q.n,q.d,`<button class="btn" data-open="${k}" ${S.money<q.cost?'disabled':''}>Apri ${fmt(q.cost)}</button>`);
+   const ar=autoRate(k),staff=Object.keys(STAFF).map(s=>sh.st[s]?STAFF[s].e+sh.st[s]:'').join(' ');
+   const info=`${q.d}<br>⭐ ${sh.rep.toFixed(1)} · ${staff||'nessuno staff'}<br>${k===S.cur?'<b>Qui lavori oggi</b>':ar?`Da sola: ${fmt(ar*60)}/min`:'Ferma: servono pizzaiolo e cameriere'}`;
+   return card(q.e,q.n,info,k===S.cur?'<span class="lv">📍 Qui</span>':`<button class="btn y" data-go="${k}">Vai</button>`)}).join('');
  }
  if(openT==='ricette'){
   b.innerHTML='<p class="note">Le ricette nuove si vendono a prezzi più alti e i clienti le chiedono sempre più spesso man mano che sali di stelle.</p>'+
@@ -487,11 +534,13 @@ document.addEventListener('click',e=>{
  if(t.id==='reset')return modal('<div class="big">⚠️</div><h3>Ricominciare?</h3><p>Perderai tutti i progressi.</p><button class="btn" id="reset2" style="background:#d62828">Sì, ricomincia</button><button class="btn y" id="mok">Annulla</button>');
  if(t.id==='reset2'){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();custs=[];ovens=[];counter=[];closeModal();return intro()}
  if(t.dataset.buy)return restock(t.dataset.buy,+t.dataset.q);
- if(t.dataset.up){const u=UPG[t.dataset.up],c=cost(u,L(t.dataset.up));if(S.money>=c){S.money-=c;S.up[t.dataset.up]=L(t.dataset.up)+1;sCash();toast(u.e+' '+u.n+' migliorato!');save();renderSheet();render()}return}
- if(t.dataset.st){const u=STAFF[t.dataset.st],c=cost(u,SL(t.dataset.st));if(S.money>=c){S.money-=c;S.st[t.dataset.st]=SL(t.dataset.st)+1;sCash();toast(u.e+' '+u.n+' al lavoro!');save();renderSheet();render()}return}
+ if(t.dataset.open){const k=t.dataset.open,q=Q[k];if(S.money>=q.cost&&!S.shops[k]){S.money-=q.cost;S.shops[k]=newShop();sCash();toast(`${q.e} Nuova sede: ${q.n}!`);save();renderSheet();render()}return}
+ if(t.dataset.go){if(!S.prep){toast('Puoi cambiare sede solo a pizzeria chiusa 🌙');sBad();return}S.cur=t.dataset.go;sTap();save();openSheet(null);render();toast(`Oggi lavori a: ${QC().e} ${QC().n}`);const nd=neededIng().filter(k=>P().inv[k]<3);if(nd.length)setTimeout(()=>toast('Qui la dispensa è vuota: fai scorta 🧺'),1900);return}
+ if(t.dataset.up){const u=UPG[t.dataset.up],c=cost(u,L(t.dataset.up));if(S.money>=c){S.money-=c;P().up[t.dataset.up]=L(t.dataset.up)+1;sCash();toast(u.e+' '+u.n+' migliorato!');save();renderSheet();render()}return}
+ if(t.dataset.st){const u=STAFF[t.dataset.st],c=cost(u,SL(t.dataset.st));if(S.money>=c){S.money-=c;P().st[t.dataset.st]=SL(t.dataset.st)+1;sCash();toast(u.e+' '+u.n+' al lavoro!');save();renderSheet();render()}return}
  if(t.dataset.rec){const r=R[t.dataset.rec];if(S.money>=r.cost){S.money-=r.cost;S.rec.push(r.id);sCash();toast('Nuova ricetta: '+r.n+'! Compra gli ingredienti in Dispensa');save();renderSheet();render()}return}
 });
-document.addEventListener('input',e=>{if(e.target.id==='pr'){S.price=e.target.value/100;e.target.previousElementSibling.textContent=`🏷️ Prezzi: ${e.target.value}%`;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='pr'){P().price=e.target.value/100;e.target.previousElementSibling.textContent=`🏷️ Prezzi: ${e.target.value}%`;render()}});
 function settings(){modal(`<div class="big">⚙️</div><h3>Impostazioni</h3><p>Giorno ${S.day} · Incassi totali ${fmt(S.stats.total)}</p><button class="btn y" id="mute">${S.mute?'🔇 Suoni spenti':'🔊 Suoni accesi'}</button><button class="btn y" id="reset">🔄 Ricomincia da capo</button><button class="btn" id="mok">Chiudi</button>`)}
 function intro(){modal(`<div class="big">🍕</div><h3>Benvenuto nella tua pizzeria!</h3>
  <p>1. Tocca una <b>pizza in basso</b> per infornarla.</p><p>2. Quando è cotta va sul <b>bancone</b>: toccala per servirla al cliente.</p><p>3. Servila in fretta: dopo un po' <b>si fredda</b> e va buttata! 🥶</p><p>📣 Pochi clienti? Tocca <b>Chiama</b> in alto a destra per farne arrivare uno subito.</p><p>4. Tra un giorno e l'altro reinvesti gli incassi: ingredienti, forni, ricette e staff.</p><p>I clienti non aspettano per sempre! 😤</p>
@@ -503,9 +552,10 @@ setInterval(save,5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else offline()});
 function offline(){
  const sec=(Date.now()-S.last)/1000;S.last=Date.now();
- if(sec<60||S.prep||!SL('pizzaiolo')||!SL('cameriere')||S.rate<=0)return;
- const earn=S.rate*Math.min(sec,7200)*.4;S.money+=earn;S.stats.total+=earn;
- modal(`<div class="big">🛵</div><h3>Bentornato!</h3><p>Mentre eri via (${Math.round(Math.min(sec,7200)/60)} min) lo staff ha incassato</p><h3>${fmt(earn)}</h3><button class="btn" id="mok">Grazie ragazzi! 🙌</button>`,save);
+ const rate=Object.keys(S.shops).reduce((a,k)=>a+autoRate(k),0);
+ if(sec<60||rate<=0)return;
+ const earn=rate*Math.min(sec,7200)*.5;S.money+=earn;S.stats.total+=earn;
+ modal(`<div class="big">🛵</div><h3>Bentornato!</h3><p>Mentre eri via (${Math.round(Math.min(sec,7200)/60)} min) lo staff ${Object.keys(S.shops).length>1?'delle tue sedi ':''}ha incassato</p><h3>${fmt(earn)}</h3><button class="btn" id="mok">Grazie ragazzi! 🙌</button>`,save);
 }
 
 // ---------- loop ----------

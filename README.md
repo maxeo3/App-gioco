@@ -12,3 +12,17 @@ Ogni giornata dura 2 minuti e si chiude con un riepilogo e il pagamento degli st
 Il pulsante 📣 **Chiama** (in alto a destra) fa arrivare subito un cliente, se c'è posto in coda; poi va in ricarica per 4 secondi. Il miglioramento 📰 **Volantinaggio** accorcia la ricarica di 0,6 secondi per livello, fino a 1 secondo al livello 5.
 
 Le pizze pronte sul bancone si freddano dopo 14 secondi (di più con lo Scaldavivande) e vanno buttate: non conviene prepararle in anticipo. Con un pizzaiolo e un cameriere la pizzeria guadagna anche ad app chiusa (fino a 2 ore). I progressi si salvano in automatico nel browser.
+
+## Sedi
+Dal pulsante 🏙️ **Sedi** puoi aprire pizzerie in altri quartieri, ognuno con clienti diversi:
+
+| Quartiere | Costo | Carattere |
+|---|---|---|
+| ⛲ Centro storico | – | Equilibrato |
+| ⚓ Porto | €800 | Tanti clienti, poca pazienza |
+| 🎓 Università | €2.000 | Tantissimi clienti, molto attenti ai prezzi |
+| 🌳 Collina | €4.500 | Pochi clienti, pazienti e generosi |
+| 🚉 Stazione | €9.000 | Un fiume di clienti, pochissima pazienza |
+| 🏖️ Lungomare | €18.000 | Turisti che spendono tanto |
+
+Ogni sede ha forni, miglioramenti, staff, dispensa, prezzi e stelle propri; le ricette valgono ovunque. Ogni giorno lavori in una sede (la scegli a pizzeria chiusa); le altre incassano da sole se hanno almeno un pizzaiolo e un cameriere. Gli stipendi di tutte le sedi si pagano a fine giornata.
