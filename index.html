@@ -93,13 +93,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .oven.done .prog i{background:var(--basil)}
 
 /* bottom */
-#menu{background:#fff;border-top:4px solid var(--ink);padding:8px 6px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#menu{background:#fff;border-top:4px solid var(--ink);padding:8px 6px 10px;display:grid;gap:7px 6px;justify-content:start}
 #menu::-webkit-scrollbar{display:none}
-.rb{flex:none;width:80px;background:var(--sky);border:3px solid var(--ink);border-radius:16px;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 var(--ink);font-size:12px;font-weight:700;line-height:1.05;transition:transform .08s}
+.rb{position:relative;width:auto;max-width:96px;background:var(--sky);border:3px solid var(--ink);border-radius:16px;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 var(--ink);font-size:12px;font-weight:700;line-height:1.05;transition:transform .08s}
 .rb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .rb small{font-weight:500;font-size:11px;color:#7a4a28}
 .rb.no{opacity:.45;filter:grayscale(.6)}
 .rb.want{background:#ffd23f}
+.rb b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rb .nq{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;border:2px solid var(--ink);font-size:12px;line-height:18px;padding:0 4px}
+#menu.two .rb{max-width:none;padding:3px 2px 2px;font-size:11.5px}#menu.two .rb small{font-size:10px}
+#menu.two{justify-content:stretch}
 #nav{display:flex;background:var(--ink);padding:6px 6px 8px;gap:6px}
 #nav button{flex:1;color:#fff;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:12px;min-height:48px;position:relative}
 #nav button span{font-size:22px;line-height:1.1}
@@ -151,7 +155,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .flour{vertical-align:-.12em}.card .ic .flour{width:1.2em;height:1.2em}
 @media (max-width:380px){#nav{gap:2px;padding-inline:3px}#nav button{font-size:10px}#sign{font-size:16px}.pill{font-size:14px;padding:2px 7px;border-width:2px}.starbar{font-size:12px}#day{font-size:12px}#gear{width:34px;height:34px;font-size:16px}#hud{gap:4px;padding:6px}}
-@media (max-height:700px){#closed .box{padding:10px 12px}#closed h3{font-size:20px}#closed p,#closed ul{font-size:13px}#closed li{padding:1px 0}#closed .btn{min-height:46px;font-size:18px}.head{width:48px;height:48px;font-size:28px}#street{padding-top:30px}.oven,.dome{width:64px}.dome{height:50px}.base{width:72px}.prog{width:60px}#counter{height:70px}.rb{width:72px}}
+@media (max-height:620px){#menu.two{padding:6px 6px 8px;gap:6px 5px}#menu.two .rb svg{width:26px;height:26px}#menu.two .rb small{display:none}#menu.two .rb{padding:2px 2px 3px;font-size:11px}}
+@media (max-height:700px){#call{width:54px;height:54px}#call span{font-size:20px}#closed .box{padding:10px 12px}#closed h3{font-size:20px}#closed p,#closed ul{font-size:13px}#closed li{padding:1px 0}#closed .btn{min-height:46px;font-size:18px}.head{width:48px;height:48px;font-size:28px}#street{padding-top:30px}.oven,.dome{width:64px}.dome{height:50px}.base{width:72px}.prog{width:60px}#counter{height:70px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -449,7 +454,11 @@ function render(){
  $('#sign').textContent=`🍕 ${q.n}`;
  // menu
  const need=pending();
- $('#menu').innerHTML=S.rec.map(id=>`<button class="rb ${canBake(id)?'':'no'} ${need[id]>0?'want':''}" data-r="${id}">${pizza(id,46)}${R[id].n}<small>${fmt(R[id].p*P().price*qMul())}</small></button>`).join('');
+ // fino a 4 ricette: una riga; di più: due righe, tutte visibili senza scorrere
+ const n=S.rec.length,two=n>4,mn=$('#menu');
+ mn.classList.toggle('two',two);
+ mn.style.gridTemplateColumns=`repeat(${two?Math.ceil(n/2):n},${two?'minmax(0,1fr)':'minmax(0,96px)'})`;
+ mn.innerHTML=S.rec.map(id=>`<button class="rb ${canBake(id)?'':'no'} ${need[id]>0?'want':''}" data-r="${id}">${need[id]>0?`<span class="nq">${need[id]}</span>`:''}${pizza(id,two?34:46)}<b>${R[id].n}</b><small>${fmt(R[id].p*P().price*qMul())}</small></button>`).join('');
  update();
 }
 let lastRender=0;
