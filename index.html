@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#d62828">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pizzeria Tycoon</title>
-<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Genere tycoon / idle con guadagni anche quando non giochi.">
+<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Un pulsante Chiama fa arrivare subito un nuovo cliente. Genere tycoon / idle con guadagni anche quando non giochi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -33,6 +33,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #event{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--cheese);border:3px solid var(--ink);border-radius:14px;padding:2px 12px;font-weight:700;font-size:14px;z-index:5;box-shadow:0 3px 0 var(--ink);white-space:nowrap;display:none}
 #sign{position:absolute;top:22px;z-index:0;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--basil);color:#fff;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;font-weight:700;box-shadow:0 5px 0 var(--ink);white-space:nowrap;letter-spacing:1px}
 #sign:before,#sign:after{content:"";position:absolute;top:-22px;width:3px;height:20px;background:var(--ink);left:24px}#sign:after{left:auto;right:24px}
+#call{position:absolute;right:8px;top:8px;z-index:6;width:64px;height:64px;border-radius:50%;background:var(--cheese);border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;overflow:hidden}
+#call span{font-size:24px;line-height:1.1}
+#call:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#call.cd{background:#e8d9c4}
+#call i{position:absolute;inset:0;display:none;place-items:center;background:rgba(232,217,196,.85);font-style:normal;font-size:22px}
+#call.cd i{display:grid}
 #street{flex:1.25;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:34px 6px 4px;position:relative}
 .slot{z-index:1;flex:1;max-width:84px;display:flex;flex-direction:column;align-items:center;position:relative}
 .cust{display:flex;flex-direction:column;align-items:center;transition:transform .1s}
@@ -158,6 +164,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
  </div>
  <div id="scene">
   <div id="event"></div>
+  <button id="call" aria-label="Chiama un cliente"><span>📣</span>Chiama<i id="callcd"></i></button>
   <div id="sign">🍕 Pizzeria</div>
   <div id="street"></div>
   <div id="counter"><span class="lbl">Bancone · tocca una pizza per servirla</span></div>
@@ -230,6 +237,7 @@ const fresh=()=>({money:60,rep:3,day:1,t:0,price:1,
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
 const L=k=>S.up[k]||0, SL=k=>S.st[k]||0;
+let callCd=0;const CALL_CD=4; // secondi di attesa tra una chiamata e l'altra
 let custs=[],ovens=[],counter=[],spawnT=2,cid=0,ev=null,evT=0,staffT={pizzaiolo:0,cameriere:0,manager:0},paused=false,evDone=false;
 
 const nOvens=()=>2+L('forno'), maxC=()=>3+L('tavoli'), maxCounter=6;
@@ -277,13 +285,13 @@ function bake(id,auto){
  render();return true;
 }
 function spawn(critic){
- if(custs.length>=maxC())return;
+ if(custs.length>=maxC())return false;
  // preferenza per le ricette più ricche man mano che crescono le stelle
  const pool=S.rec.map(id=>R[id]);const w=pool.map((r,i)=>1+i*.35*(S.rep/3));
  let x=Math.random()*w.reduce((a,b)=>a+b),k=0;while(x>w[k]){x-=w[k];k++}
  const pat=(22+5*L('arredo'))*(critic?.8:1)*(S.price>1.3?.9:1);
  custs.push({id:++cid,o:pool[k].id,p:pat,m:pat,f:critic?'🧐':FACES[Math.random()*FACES.length|0],bg:BGS[Math.random()*BGS.length|0],critic});
- render();
+ render();return true;
 }
 function serve(ci,auto){
  const c=custs[ci];if(!c||c.gone)return false;
@@ -317,6 +325,7 @@ function tick(dt){
  if(!evDone&&S.t>DAY*.3&&Math.random()<dt/40){evDone=true;startEvent()}
  if(ev){evT-=dt;if(evT<=0){ev=null;$('#event').style.display='none'}else $('#event').textContent=ev.n+' · '+Math.ceil(evT)+'s'}
  // clienti
+ callCd=Math.max(0,callCd-dt);
  spawnT-=dt;
  if(spawnT<=0){spawn();const base=7/(1+.18*L('insegna'))/(.55+.12*S.rep)*Math.pow(S.price,2.2);spawnT=base*(ev&&ev.id==='tv'?.45:1)*(.7+Math.random()*.6)}
  custs.forEach(c=>{if(c.gone)return;c.p-=dt;if(c.p<=0){c.gone=1;S.stats.lost++;S.rep=Math.max(1,S.rep-(c.critic?.6:.15));floatAt(c.id,'😠',true);sBad();setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},350)}});
@@ -334,6 +343,12 @@ function tick(dt){
  if(pz&&cm)S.rate=S.rate*.995+(S.stats.earn/Math.max(1,S.t))*.005;
  if(S.t>=DAY)endDay();
  update();
+}
+function callCustomer(){
+ if(S.prep){toast('La pizzeria è chiusa: prima apri la giornata ☀️');return}
+ if(callCd>0)return;
+ if(custs.filter(c=>!c.gone).length>=maxC()){toast('La coda è piena! 🪑');sBad();return}
+ if(!spawn())return;callCd=CALL_CD;beep(700,.06,'triangle');setTimeout(()=>beep(900,.08,'triangle'),70);update();
 }
 function neededIng(){const s=new Set();S.rec.forEach(id=>Object.keys(R[id].ing).forEach(k=>s.add(k)));return [...s]}
 function startEvent(){
@@ -403,6 +418,7 @@ function update(){
  document.querySelectorAll('[data-o]').forEach(el=>{const o=ovens[el.dataset.o];el.style.width=(o?Math.min(100,o.t/o.d*100):0)+'%'});
  document.querySelectorAll('.cp[data-p]').forEach(el=>{const x=counter[el.dataset.p];if(!x)return;const f=Math.max(0,1-x.a/life());el.style.setProperty('--f',f*100+'%');el.style.setProperty('--fc',f>.5?'#2f9e44':f>.25?'#f4a100':'#d62828');el.classList.toggle('cold',f<.25)});
  document.querySelectorAll('.cust').forEach(el=>{const c=custs.find(x=>x.id==el.dataset.c);if(!c)return;const r=Math.max(0,c.p/c.m);const b=el.querySelector('.pat i');b.style.width=r*100+'%';b.style.background=r>.6?'#2f9e44':r>.3?'#f4a100':'#d62828';el.querySelector('.mood').textContent=r>.6?'😋':r>.3?'😐':'😤'});
+ const cb=$('#call');cb.classList.toggle('cd',callCd>0);$('#callcd').textContent=Math.ceil(callCd);
  $('#dotD').style.display=neededIng().some(k=>S.inv[k]<3)?'block':'none';
 }
 
@@ -459,6 +475,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.id==='mok')return closeModal();
+ if(t.id==='call')return callCustomer();
  if(t.id==='openDay'){S.prep=0;S.t=0;spawnT=1.2;openSheet(null);save();render();toast('☀️ Si apre! Arrivano i clienti');sCash();return}
  if(t.dataset.t)return openSheet(t.dataset.t);
  if(t.hasAttribute('data-close'))return openSheet(null);
@@ -474,7 +491,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='pr'){S.price=e.target.value/100;e.target.previousElementSibling.textContent=`🏷️ Prezzi: ${e.target.value}%`;render()}});
 function settings(){modal(`<div class="big">⚙️</div><h3>Impostazioni</h3><p>Giorno ${S.day} · Incassi totali ${fmt(S.stats.total)}</p><button class="btn y" id="mute">${S.mute?'🔇 Suoni spenti':'🔊 Suoni accesi'}</button><button class="btn y" id="reset">🔄 Ricomincia da capo</button><button class="btn" id="mok">Chiudi</button>`)}
 function intro(){modal(`<div class="big">🍕</div><h3>Benvenuto nella tua pizzeria!</h3>
- <p>1. Tocca una <b>pizza in basso</b> per infornarla.</p><p>2. Quando è cotta va sul <b>bancone</b>: toccala per servirla al cliente.</p><p>3. Servila in fretta: dopo un po' <b>si fredda</b> e va buttata! 🥶</p><p>4. Tra un giorno e l'altro reinvesti gli incassi: ingredienti, forni, ricette e staff.</p><p>I clienti non aspettano per sempre! 😤</p>
+ <p>1. Tocca una <b>pizza in basso</b> per infornarla.</p><p>2. Quando è cotta va sul <b>bancone</b>: toccala per servirla al cliente.</p><p>3. Servila in fretta: dopo un po' <b>si fredda</b> e va buttata! 🥶</p><p>📣 Pochi clienti? Tocca <b>Chiama</b> in alto a destra per farne arrivare uno subito.</p><p>4. Tra un giorno e l'altro reinvesti gli incassi: ingredienti, forni, ricette e staff.</p><p>I clienti non aspettano per sempre! 😤</p>
  <button class="btn" id="mok">Apriamo! 🔥</button>`,()=>{S.tut=1;save()})}
 
 // ---------- salvataggio & offline ----------
