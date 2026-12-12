@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#d62828">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pizzeria Tycoon</title>
-<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Un pulsante Chiama fa arrivare subito un nuovo cliente. Genere tycoon / idle con guadagni anche quando non giochi.">
+<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Un pulsante Chiama fa arrivare subito un nuovo cliente, e il Volantinaggio ne accorcia la ricarica. Genere tycoon / idle con guadagni anche quando non giochi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -219,6 +219,7 @@ const UPG={
  arredo:{n:'Arredamento',e:'🖼️',d:'I clienti aspettano 5 secondi in più',b:150,m:2,max:5},
  insegna:{n:'Insegna luminosa',e:'💡',d:'Arrivano clienti più spesso',b:200,m:2.2,max:5},
  qualita:{n:'Ingredienti DOP',e:'🏅',d:'+10% sul prezzo e mance più ricche',b:250,m:2.4,max:5},
+ volantini:{n:'Volantinaggio',e:'📰',d:'Il pulsante Chiama si ricarica più in fretta',b:110,m:2,max:5},
  scalda:{n:'Scaldavivande',e:'♨️',d:'Le pizze sul bancone restano calde 4 secondi in più',b:90,m:2,max:5}
 };
 const STAFF={
@@ -238,7 +239,8 @@ const fresh=()=>({money:60,rep:3,day:1,t:0,price:1,
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
 const L=k=>S.up[k]||0, SL=k=>S.st[k]||0;
-let callCd=0;const CALL_CD=4; // secondi di attesa tra una chiamata e l'altra
+let callCd=0;
+const callTime=()=>4-.6*L('volantini'); // secondi di attesa tra una chiamata e l'altra (da 4s fino a 1s)
 let custs=[],ovens=[],counter=[],spawnT=2,cid=0,ev=null,evT=0,staffT={pizzaiolo:0,cameriere:0,manager:0},paused=false,evDone=false;
 
 const nOvens=()=>2+L('forno'), maxC=()=>3+L('tavoli'), maxCounter=6;
@@ -349,7 +351,7 @@ function callCustomer(){
  if(S.prep){toast('La pizzeria è chiusa: prima apri la giornata ☀️');return}
  if(callCd>0)return;
  if(custs.filter(c=>!c.gone).length>=maxC()){toast('La coda è piena! 🪑');sBad();return}
- if(!spawn())return;callCd=CALL_CD;beep(700,.06,'triangle');setTimeout(()=>beep(900,.08,'triangle'),70);update();
+ if(!spawn())return;callCd=callTime();beep(700,.06,'triangle');setTimeout(()=>beep(900,.08,'triangle'),70);update();
 }
 function neededIng(){const s=new Set();S.rec.forEach(id=>Object.keys(R[id].ing).forEach(k=>s.add(k)));return [...s]}
 function startEvent(){
@@ -434,7 +436,7 @@ function renderSheet(){
  }
  if(openT==='migliora'){
   b.innerHTML=`<div class="price"><b>🏷️ Prezzi: ${Math.round(S.price*100)}%</b><input type="range" id="pr" min="70" max="170" step="5" value="${Math.round(S.price*100)}" aria-label="Livello prezzi"><div class="row"><span>Più clienti</span><span>Più guadagno a pizza</span></div></div>`+
-  Object.entries(UPG).map(([k,u])=>{const l=L(k),mx=l>=u.max,c=cost(u,l);return card(u.e,`${u.n}<span class="lv">${l}/${u.max}</span>`,u.d,
+  Object.entries(UPG).map(([k,u])=>{const l=L(k),mx=l>=u.max,c=cost(u,l);return card(u.e,`${u.n}<span class="lv">${l}/${u.max}</span>`,u.d+(k==='volantini'?`<br>Ricarica: ${callTime().toFixed(1).replace('.',',')}s${mx?'':' → '+(callTime()-.6).toFixed(1).replace('.',',')+'s'}`:''),
    `<button class="btn" data-up="${k}" ${mx||S.money<c?'disabled':''}>${mx?'MAX':fmt(c)}</button>`)}).join('');
  }
  if(openT==='staff'){
