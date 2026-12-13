@@ -26,3 +26,7 @@ Dal pulsante 🏙️ **Sedi** puoi aprire pizzerie in altri quartieri, ognuno co
 | 🏖️ Lungomare | €18.000 | Turisti che spendono tanto |
 
 Ogni sede ha forni, miglioramenti, staff, dispensa, prezzi e stelle propri; le ricette valgono ovunque. Ogni giorno lavori in una sede (la scegli a pizzeria chiusa); le altre incassano da sole se hanno almeno un pizzaiolo e un cameriere. Gli stipendi di tutte le sedi si pagano a fine giornata.
+
+## Obiettivi, trofei e recensioni
+- 🏆 (in alto a sinistra nella sala): 20 obiettivi con barra di avanzamento. Ognuno, una volta completato, dà un trofeo (🥉 🥈 🥇) e un premio in denaro.
+- ⭐ (tocca le stelle in alto): ogni cliente lascia una recensione con le stelle e il motivo, positivo o negativo (servizio veloce, attesa lunga, cliente andato via, prezzi alti o convenienti, ingredienti di qualità, critico). Vedi i motivi della giornata con un consiglio per migliorare e le ultime 30 recensioni. Il riepilogo di fine giornata mostra i motivi principali.

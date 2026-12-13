@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#d62828">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pizzeria Tycoon</title>
-<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Un pulsante Chiama fa arrivare subito un nuovo cliente, e il Volantinaggio ne accorcia la ricarica. Si possono aprire nuove sedi in altri quartieri (porto, università, collina, stazione, lungomare) che incassano da sole. Genere tycoon / idle con guadagni anche quando non giochi.">
+<meta name="claude:search" content="Pizzeria Tycoon è un gioco gestionale per telefono in stile cartoon: inforni pizze, servi i clienti prima che perdano la pazienza e reinvesti gli incassi. Si comprano ingredienti, si sbloccano ricette, si assumono pizzaioli, camerieri e un manager e si migliorano forni e locale. Tra una giornata e l'altra la pizzeria chiude per fare acquisti e miglioramenti, e le pizze pronte si freddano se non vengono servite in tempo. Un pulsante Chiama fa arrivare subito un nuovo cliente, e il Volantinaggio ne accorcia la ricarica. Ci sono obiettivi con trofei e premi, e recensioni dei clienti che spiegano perché le stelle salgono o scendono. Si possono aprire nuove sedi in altri quartieri (porto, università, collina, stazione, lungomare) che incassano da sole. Genere tycoon / idle con guadagni anche quando non giochi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
  background:
   repeating-linear-gradient(90deg,var(--w1,#ffe3a6) 0 26px,var(--w2,#ffd98c) 26px 52px)}
 #event{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--cheese);border:3px solid var(--ink);border-radius:14px;padding:2px 12px;font-weight:700;font-size:14px;z-index:5;box-shadow:0 3px 0 var(--ink);white-space:nowrap;display:none}
-#sign{position:absolute;top:22px;z-index:0;left:calc(50% - 30px);transform:translateX(-50%) rotate(-2deg);background:var(--sg,var(--basil));color:#fff;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;font-weight:700;box-shadow:0 5px 0 var(--ink);white-space:nowrap;letter-spacing:1px}
+#sign{position:absolute;top:22px;z-index:0;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--sg,var(--basil));color:#fff;border:4px solid var(--ink);border-radius:14px;padding:0 14px;font-size:20px;font-weight:700;box-shadow:0 5px 0 var(--ink);white-space:nowrap;letter-spacing:1px}
 #sign:before,#sign:after{content:"";position:absolute;top:-22px;width:3px;height:20px;background:var(--ink);left:24px}#sign:after{left:auto;right:24px}
 #call{position:absolute;right:8px;top:8px;z-index:6;width:64px;height:64px;border-radius:50%;background:var(--cheese);border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;overflow:hidden}
 #call span{font-size:24px;line-height:1.1}
@@ -53,7 +53,24 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .pat{width:56px;height:9px;border:2px solid var(--ink);border-radius:9px;margin-top:6px;background:#fff;overflow:hidden}
 .pat i{display:block;height:100%;background:var(--basil);transition:width .2s linear}
 .cust.ready .head{animation:bob .6s infinite alternate}
-.leaving{animation:leave .4s forwards}
+.leaving{animation:leave .4s .7s forwards}
+.bubble.rv{color:#f5a400;font-size:13px;letter-spacing:-1px;padding:3px 5px 1px;line-height:1.1}.bubble.rv span{color:#ddd}.bubble.rv b{font-size:15px;letter-spacing:0}
+#trophy{position:absolute;left:8px;top:8px;z-index:6;width:54px;height:54px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:26px}
+#trophy:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#trophy i{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid var(--ink);display:none}
+#trophy.new i{display:block}
+#stars{cursor:pointer}
+#ach{position:absolute;top:66px;left:50%;transform:translate(-50%,-30px);opacity:0;visibility:hidden;transition:transform .3s,opacity .3s,visibility .3s;background:var(--cheese);border:3px solid var(--ink);border-radius:16px;padding:4px 14px;z-index:50;font-weight:700;font-size:15px;text-align:center;white-space:nowrap;box-shadow:0 4px 0 var(--ink);pointer-events:none}
+#ach.show{transform:translate(-50%,0);opacity:1;visibility:visible}#ach small{display:block;font-weight:500;font-size:13px}
+.bar{height:12px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--basil)}
+.chip{display:inline-flex;gap:3px;align-items:center;border:2px solid var(--ink);border-radius:10px;padding:0 6px;font-size:12px;margin:2px 2px 0 0;background:#dff3e2;font-weight:600;color:var(--ink);white-space:nowrap}.chip.neg{background:#fde0dc}
+.shelf{display:flex;flex-wrap:wrap;gap:4px;background:var(--wood);border:3px solid var(--ink);border-radius:14px;padding:8px;margin-bottom:10px;box-shadow:inset 0 -8px 0 var(--wood2)}
+.shelf span{font-size:26px;width:34px;text-align:center}.shelf span.off{filter:grayscale(1);opacity:.3}
+.card.done{background:#fff8dc}
+.rvc{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start}
+.rvc .f{font-size:28px;line-height:1}.rvc .st{color:#f5a400;letter-spacing:-1px}.rvc .st span{color:#ddd}.rvc q{display:block;font-size:14px;margin:1px 0 2px}.rvc small{color:#7a4a28;font-size:12px}
+.rvs{margin:6px 0;line-height:1.6}
+.tipbox{background:#fff;border:3px dashed var(--ink);border-radius:14px;padding:6px 10px;font-size:14px;margin-bottom:10px}
 @keyframes walk{from{transform:translateX(60px);opacity:0}}
 @keyframes leave{to{transform:translateY(-30px);opacity:0}}
 @keyframes bob{to{transform:translateY(-5px)}}
@@ -164,12 +181,13 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 <div id="app">
  <div id="hud">
   <div class="pill" id="money">💰 <span id="mv">0</span></div>
-  <div class="pill" id="stars"><span class="starbar">★★★★★<i id="sv">★★★★★</i></span></div>
+  <button class="pill" id="stars" aria-label="Recensioni"><span class="starbar">★★★★★<i id="sv">★★★★★</i></span></button>
   <div class="pill" id="day">☀️ <span id="dv">G1</span></div>
   <button id="gear" aria-label="Impostazioni">⚙️</button>
  </div>
  <div id="scene">
   <div id="event"></div>
+  <button id="trophy" aria-label="Obiettivi e trofei">🏆<i></i></button>
   <button id="call" aria-label="Chiama un cliente"><span>📣</span>Chiama<i id="callcd"></i></button>
   <div id="sign">🍕 Pizzeria</div>
   <div id="street"></div>
@@ -189,10 +207,13 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
  <section class="sheet" id="sh-dispensa"><h2>🧺 Dispensa <button data-close>✕</button></h2><div class="body"></div></section>
  <section class="sheet" id="sh-migliora"><h2>🛠️ Migliora <button data-close>✕</button></h2><div class="body"></div></section>
  <section class="sheet" id="sh-staff"><h2>👨‍🍳 Staff <button data-close>✕</button></h2><div class="body"></div></section>
+ <section class="sheet" id="sh-obiettivi"><h2>🏆 Obiettivi <button data-close>✕</button></h2><div class="body"></div></section>
+ <section class="sheet" id="sh-recensioni"><h2>⭐ Recensioni <button data-close>✕</button></h2><div class="body"></div></section>
  <section class="sheet" id="sh-sedi"><h2>🏙️ Sedi <button data-close>✕</button></h2><div class="body"></div></section>
  <section class="sheet" id="sh-ricette"><h2>📖 Ricette <button data-close>✕</button></h2><div class="body"></div></section>
  <div id="modal"><div class="box"></div></div>
  <div id="toast"></div>
+ <div id="ach"></div>
 </div>
 
 <script>
@@ -253,7 +274,7 @@ const Q={
 const newShop=()=>({up:{},st:{},rep:3,price:1,inv:Object.fromEntries(Object.keys(ING).map(k=>[k,{impasto:12,pomodoro:12,mozzarella:8}[k]||0]))});
 const fresh=()=>({money:60,day:1,t:0,cur:'centro',shops:{centro:newShop()},
  rec:['marinara','margherita'],prep:1,last:Date.now(),tut:0,mute:0,
- stats:{earn:0,served:0,lost:0,waste:0,other:0,total:0}});
+ stats:{earn:0,served:0,lost:0,waste:0,other:0,total:0,servedAll:0,rv:{}},reviews:[],ach:{},flags:{},best:3});
 let S;
 try{
  const raw=JSON.parse(localStorage.getItem(KEY))||{};
@@ -263,6 +284,7 @@ try{
  }
  S=Object.assign(fresh(),raw);
 }catch(e){S=fresh()}
+S.stats.rv=S.stats.rv||{};S.stats.servedAll=S.stats.servedAll||0;S.reviews=S.reviews||[];S.ach=S.ach||{};S.flags=S.flags||{};S.best=S.best||3;
 Object.values(S.shops).forEach(sh=>{sh.inv=sh.inv||{};Object.keys(ING).forEach(k=>sh.inv[k]=sh.inv[k]||0)});
 if(!S.shops[S.cur])S.cur='centro';
 const P=()=>S.shops[S.cur], QC=()=>Q[S.cur];
@@ -344,10 +366,19 @@ function serve(ci,auto){
  const ratio=c.p/c.m, r=R[c.o];
  const pay=r.p*P().price*qMul()*QC().pay, tip=pay*.35*ratio*(P().rep/5)*qMul();
  const tot=pay+tip; S.money+=tot; S.stats.earn+=tot; S.stats.total+=tot; S.stats.served++;
- let dr=.06*ratio-(P().price-1)*.05; if(c.critic)dr+=.5; P().rep=Math.min(5,Math.max(1,P().rep+dr));
+ let dr=.06*ratio-(P().price-1)*.05+.015*L('qualita'); if(c.critic){dr+=.5;S.flags.critic=1}
+ S.stats.servedAll++;S.flags.maxDay=Math.max(S.flags.maxDay||0,S.stats.served);
+ const keys=[];let st;
+ if(c.critic){keys.push('critic');st=5}
+ else{
+  if(ratio>.6){keys.push('fast');st=5}else if(ratio>.3){keys.push('ok');st=4}else{keys.push('slow');st=3}
+  if(P().price>=1.25){keys.push('pricey');st-=P().price>=1.45?2:1}else if(P().price<=.85)keys.push('cheap');
+  if(L('qualita')>=2){keys.push('dop');if(!keys.includes('pricey'))st++}
+ }
+ review(c,keys,st); P().rep=Math.min(5,Math.max(1,P().rep+dr));
  c.gone=1; floatAt(c.id,'+'+fmt(tot)); sCash();
  if(c.critic)toast('Il critico è entusiasta! ⭐');
- setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},350);
+ setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},1100);
  render();return true;
 }
 function serveFromCounter(i){
@@ -371,7 +402,7 @@ function tick(dt){
  callCd=Math.max(0,callCd-dt);
  spawnT-=dt;
  if(spawnT<=0){spawn();const base=spawnBase(P(),QC());spawnT=base*(ev&&ev.id==='tv'?.45:1)*(.7+Math.random()*.6)}
- custs.forEach(c=>{if(c.gone)return;c.p-=dt;if(c.p<=0){c.gone=1;S.stats.lost++;P().rep=Math.max(1,P().rep-(c.critic?.6:.15));floatAt(c.id,'😠',true);sBad();setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},350)}});
+ custs.forEach(c=>{if(c.gone)return;c.p-=dt;if(c.p<=0){c.gone=1;S.stats.lost++;P().rep=Math.max(1,P().rep-(c.critic?.6:.15));review(c,[c.critic?'criticBad':'left'],1);floatAt(c.id,'😠',true);sBad();render();setTimeout(()=>{custs=custs.filter(x=>x!==c);render()},1100)}});
  // forni
  ovens.forEach((o,i)=>{if(!o)return;o.t+=dt;if(o.t>=o.d&&counter.length<maxCounter){counter.push({id:o.id,a:0});popIdx=counter.length-1;ovens[i]=null;beep(1000,.05,'triangle');render()}});
  // pizze sul bancone che si freddano
@@ -406,12 +437,16 @@ function endDay(){
  const wages=allWages(),oth=S.stats.other||0;
  S.money-=wages;
  const s=S.stats;paused=true;
+ if(s.served>=15&&!s.lost)S.flags.perfect=1;
+ if(s.served>=15&&!s.waste)S.flags.nowaste=1;
+ checkAch();
+ const rvh=Object.keys(s.rv).length?`<p class="rvs"><b>Recensioni di oggi:</b><br>${chips(s.rv,4)}</p>`:'';
  modal(`<div class="big">🌙</div><h3>Fine del giorno ${S.day}</h3><p>${Q[S.cur].e} ${Q[S.cur].n}</p>
  <table><tr><td>🍕 Pizze servite</td><td>${s.served}</td></tr><tr><td>😠 Clienti persi</td><td>${s.lost}</td></tr><tr><td>🗑️ Pizze sprecate</td><td>${s.waste||0}</td></tr>
  <tr><td>💰 Incassi ${Q[S.cur].e}</td><td>${fmt(s.earn)}</td></tr>${Object.keys(S.shops).length>1?`<tr><td>🏙️ Altre sedi</td><td>${fmt(oth)}</td></tr>`:''}<tr><td>👥 Stipendi</td><td>-${fmt(wages)}</td></tr>
- <tr><td><b>Utile</b></td><td>${fmt(s.earn+oth-wages)}</td></tr><tr><td>⭐ Reputazione</td><td>${P().rep.toFixed(1)}/5</td></tr></table>
+ <tr><td><b>Utile</b></td><td>${fmt(s.earn+oth-wages)}</td></tr><tr><td>⭐ Reputazione</td><td>${P().rep.toFixed(1)}/5</td></tr></table>${rvh}
  <p>${tipOfDay()}</p><button class="btn" id="mok">Prepara il giorno ${S.day+1} 🛠️</button>`,()=>{
-  S.day++;S.t=0;evDone=false;S.stats.earn=0;S.stats.served=0;S.stats.lost=0;S.stats.waste=0;S.stats.other=0;S.prep=1;save();
+  S.day++;S.t=0;evDone=false;S.stats.earn=0;S.stats.served=0;S.stats.lost=0;S.stats.waste=0;S.stats.other=0;S.stats.rv={};S.prep=1;save();
  });
 }
 function renderClosed(){
@@ -424,6 +459,73 @@ function renderClosed(){
  <li>🛠️ Migliora forni, locale e prezzi</li><li>👨‍🍳 Staff${wages?' · stipendi totali '+fmt(wages)+'/giorno':': nessuno assunto'}</li><li>📖 Nuove ricette da sbloccare</li></ul>
  <button class="btn" id="openDay">☀️ Apri il giorno ${S.day}</button></div>`;
 }
+// ---------- recensioni ----------
+// g: 1 = motivo positivo, -1 = negativo; a = consiglio per migliorare
+const RV={
+ fast:{e:'⚡',t:'Servizio veloce',g:1,q:['Pizza arrivata in un lampo!','Velocissimi, tornerò!','Ancora fumante, perfetta!']},
+ ok:{e:'🙂',t:'Attesa giusta',g:1,q:['Tutto bene, buona pizza','Niente da dire, buona','Pizza onesta, servizio ok']},
+ slow:{e:'🐢',t:'Attesa lunga',g:-1,q:['Buona, ma ho aspettato troppo','Ci hanno messo una vita...','Servizio lento'],a:'Più forni, la legna di faggio o un pizzaiolo ti fanno servire prima.'},
+ left:{e:'😠',t:'Andato via senza mangiare',g:-1,q:['Me ne sono andato senza mangiare!','Nessuno mi ha servito','Attesa infinita, mai più'],a:'L\'arredamento allunga la pazienza; usa Chiama solo se riesci a servire tutti.'},
+ pricey:{e:'💸',t:'Prezzi alti',g:-1,q:['Buona ma troppo cara','Conto salato!','Prezzi da ristorante stellato'],a:'In Migliora abbassa i prezzi sotto il 125%.'},
+ cheap:{e:'💰',t:'Prezzi convenienti',g:1,q:['Ottimo rapporto qualità-prezzo!','Economica e buona']},
+ dop:{e:'🏅',t:'Ingredienti di qualità',g:1,q:['Si sente la qualità degli ingredienti','Mozzarella da urlo!']},
+ critic:{e:'🧐',t:'Critico conquistato',g:1,q:['«Una pizza memorabile» (il critico)']},
+ criticBad:{e:'🧐',t:'Critico deluso',g:-1,q:['«Servizio inaccettabile» (il critico)'],a:'Quando arriva il critico, servilo per primo.'}
+};
+const pick=a=>a[Math.random()*a.length|0];
+const starsHtml=n=>'★'.repeat(n)+'<span>'+'★'.repeat(5-n)+'</span>';
+function review(c,keys,st){
+ const main=keys.find(k=>RV[k].g<0)||keys[0];
+ const rv={f:c.f,s:Math.max(1,Math.min(5,st)),k:keys,q:pick(RV[main].q),sh:S.cur,d:S.day};
+ S.reviews.unshift(rv);if(S.reviews.length>30)S.reviews.length=30;
+ keys.forEach(k=>S.stats.rv[k]=(S.stats.rv[k]||0)+1);
+ c.rv=rv;
+}
+function chips(rv,max){
+ return Object.entries(rv).sort((a,b)=>b[1]-a[1]).slice(0,max||99).map(([k,n])=>`<span class="chip ${RV[k].g<0?'neg':''}">${RV[k].e} ${RV[k].t} ×${n}</span>`).join(' ');
+}
+
+// ---------- obiettivi e trofei ----------
+const nStaff=()=>Object.values(S.shops).reduce((a,sh)=>a+Object.values(sh.st).reduce((x,y)=>x+y,0),0);
+const ACH=[
+ {id:'s10',e:'🍕',n:'Prima infornata',d:'Servi 10 pizze',v:()=>S.stats.servedAll,t:10,r:30},
+ {id:'h1',e:'👨‍🍳',n:'Il primo dipendente',d:'Assumi qualcuno nello staff',v:nStaff,t:1,r:50},
+ {id:'e1k',e:'💰',n:'Il primo migliaio',d:'Incassa €1.000 in totale',v:()=>S.stats.total,t:1000,r:100},
+ {id:'d5',e:'📅',n:'Si ingrana',d:'Arriva al giorno 5',v:()=>S.day,t:5,r:100},
+ {id:'s100',e:'🍕',n:'Pizzaiolo provetto',d:'Servi 100 pizze',v:()=>S.stats.servedAll,t:100,r:150},
+ {id:'r4',e:'📖',n:'Menù ricco',d:'Sblocca 4 ricette',v:()=>S.rec.length,t:4,r:200},
+ {id:'zw',e:'♻️',n:'Zero sprechi',d:'Chiudi una giornata con almeno 15 pizze servite e nessuna sprecata',v:()=>S.flags.nowaste?1:0,t:1,r:200},
+ {id:'cr',e:'🧐',n:'Approvato dal critico',d:'Servi in tempo il critico gastronomico',v:()=>S.flags.critic?1:0,t:1,r:250},
+ {id:'pf',e:'✨',n:'Giornata perfetta',d:'Chiudi una giornata con almeno 15 pizze servite e nessun cliente perso',v:()=>S.flags.perfect?1:0,t:1,r:300},
+ {id:'sh2',e:'🏙️',n:'Seconda sede',d:'Apri una pizzeria in un altro quartiere',v:()=>Object.keys(S.shops).length,t:2,r:300},
+ {id:'rush',e:'🔥',n:'Ora di punta',d:'Servi 30 pizze in una sola giornata',v:()=>S.flags.maxDay||0,t:30,r:400},
+ {id:'st45',e:'⭐',n:'Locale stellato',d:'Raggiungi 4,5 stelle in una sede',v:()=>S.best,t:4.5,r:400},
+ {id:'s500',e:'🍕',n:'Maestro del forno',d:'Servi 500 pizze',v:()=>S.stats.servedAll,t:500,r:600},
+ {id:'e10k',e:'💰',n:'Affari d\'oro',d:'Incassa €10.000 in totale',v:()=>S.stats.total,t:10000,r:800},
+ {id:'d20',e:'📅',n:'Locale storico',d:'Arriva al giorno 20',v:()=>S.day,t:20,r:1000},
+ {id:'st5',e:'🌟',n:'Cinque stelle',d:'Raggiungi 5 stelle piene in una sede',v:()=>S.best,t:5,r:1000},
+ {id:'r7',e:'📖',n:'Tutte le pizze',d:'Sblocca tutte le 7 ricette',v:()=>S.rec.length,t:7,r:1500},
+ {id:'s2000',e:'🍕',n:'Leggenda della pizza',d:'Servi 2.000 pizze',v:()=>S.stats.servedAll,t:2000,r:3000},
+ {id:'e100k',e:'💰',n:'Re della pizza',d:'Incassa €100.000 in totale',v:()=>S.stats.total,t:100000,r:6000},
+ {id:'sh6',e:'🏙️',n:'Impero della pizza',d:'Apri una pizzeria in tutti i 6 quartieri',v:()=>Object.keys(S.shops).length,t:6,r:10000}
+];
+const medal=a=>a.r<300?'🥉':a.r<1500?'🥈':'🥇';
+let achQ=[],achBusy=false;
+function checkAch(){
+ S.best=Math.max(S.best,...Object.values(S.shops).map(sh=>sh.rep));
+ ACH.forEach(a=>{if(S.ach[a.id]||a.v()<a.t)return;S.ach[a.id]=S.day;S.money+=a.r;S.newAch=1;achQ.push(a)});
+ $('#trophy').classList.toggle('new',!!S.newAch);
+ showAch();
+}
+function showAch(){
+ if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift(),el=$('#ach');
+ el.innerHTML=`${medal(a)} Trofeo: ${a.n}<small>${a.d} · premio +${fmt(a.r)}</small>`;el.classList.add('show');
+ beep(784,.09,'triangle');setTimeout(()=>beep(988,.09,'triangle'),90);setTimeout(()=>beep(1319,.18,'triangle'),180);
+ setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{achBusy=false;showAch()},350)},2600);
+ if(openT==='obiettivi')renderSheet();
+}
+setInterval(checkAch,1000);
+
 function tipOfDay(){
  if(S.stats.lost>S.stats.served/3)return 'Troppi clienti persi: prova un forno in più o assumi un pizzaiolo.';
  if(!SL('pizzaiolo')&&S.money>300)return 'Hai abbastanza soldi per un pizzaiolo: lavorerà al posto tuo!';
@@ -441,7 +543,7 @@ function render(){
   const ratio=c.p/c.m,ready=counter.some(x=>x.id===c.o);
   const nw=!seen.has(c.id);seen.add(c.id);
   return `<div class="slot"><div class="cust ${nw?'new':''} ${ready?'ready':''} ${c.gone?'leaving':''}" data-c="${c.id}">
-   <div class="bubble">${pizza(c.o,34)}<b>${R[c.o].n}</b></div>
+   ${c.rv?`<div class="bubble rv">${starsHtml(c.rv.s)}<b>${c.rv.k.map(k=>RV[k].e).join('')}</b></div>`:`<div class="bubble">${pizza(c.o,34)}<b>${R[c.o].n}</b></div>`}
    <div class="head" style="background:${c.bg}">${c.critic?'<span class="vip">👑</span>':''}${c.f}<span class="mood">${ratio>.6?'😋':ratio>.3?'😐':'😤'}</span></div>
    <div class="pat"><i style="width:${ratio*100}%;background:${ratio>.6?'#2f9e44':ratio>.3?'#f4a100':'#d62828'}"></i></div></div></div>`}).join('');
  // bancone
@@ -492,6 +594,22 @@ function renderSheet(){
   Object.entries(STAFF).map(([k,u])=>{const l=SL(k),mx=l>=u.max,c=cost(u,l);return card(u.e,`${u.n}<span class="lv">${l?'liv. '+l:'—'}</span>`,`${u.d}<br>Stipendio: ${fmt(u.w)}/giorno`,
    `<button class="btn" data-st="${k}" ${mx||S.money<c?'disabled':''}>${mx?'MAX':(l?'Forma ':'Assumi ')+fmt(c)}</button>`)}).join('');
  }
+ if(openT==='obiettivi'){
+  S.newAch=0;$('#trophy').classList.remove('new');
+  const done=ACH.filter(a=>S.ach[a.id]),todo=ACH.filter(a=>!S.ach[a.id]).sort((a,b)=>Math.min(1,b.v()/b.t)-Math.min(1,a.v()/a.t));
+  const num=(a,x)=>a.id[0]==='e'?fmt(x):a.id.startsWith('st')?x.toFixed(1).replace('.',','):Math.floor(x).toLocaleString('it-IT');
+  const prog=a=>{const v=Math.min(a.v(),a.t);return a.t===1?'':`<div class="bar"><i style="width:${v/a.t*100}%"></i></div><small>${num(a,v)} / ${num(a,a.t)}</small>`};
+  b.innerHTML=`<p class="note">Completa gli obiettivi per vincere trofei e premi in denaro. Hai <b>${done.length} ${done.length===1?'trofeo':'trofei'} su ${ACH.length}</b>.</p>
+  <div class="shelf">${ACH.map(a=>`<span class="${S.ach[a.id]?'':'off'}" title="${a.n}">${S.ach[a.id]?medal(a):'🏆'}</span>`).join('')}</div>`+
+  todo.map(a=>card(a.e,a.n,`${a.d}${prog(a)}`,`<span class="lv">${medal(a)} +${fmt(a.r)}</span>`)).join('')+
+  done.map(a=>`<div class="card done"><div class="ic">${medal(a)}</div><div class="tx"><b>${a.n}</b><div>${a.d}<br>Vinto il giorno ${S.ach[a.id]}</div></div><span class="lv">✔ +${fmt(a.r)}</span></div>`).join('');
+ }
+ if(openT==='recensioni'){
+  const rv=S.stats.rv,neg=Object.entries(rv).filter(([k])=>RV[k].g<0).sort((a,b)=>b[1]-a[1]);
+  b.innerHTML=`<p class="note">Ogni cliente lascia una recensione: è il motivo per cui le stelle di <b>${QC().e} ${QC().n}</b> (ora ${P().rep.toFixed(1)}) salgono o scendono.</p>
+  <div class="tipbox"><b>Motivi di oggi</b><br>${Object.keys(rv).length?chips(rv):'Ancora nessuna recensione oggi.'}${neg.length&&RV[neg[0][0]].a?`<br>💡 ${RV[neg[0][0]].a}`:''}</div>`+
+  (S.reviews.length?S.reviews.map(r=>`<div class="rvc"><div class="f">${r.f}</div><div><span class="st">${starsHtml(r.s)}</span><q>${r.q}</q>${r.k.map(k=>`<span class="chip ${RV[k].g<0?'neg':''}">${RV[k].e} ${RV[k].t}</span>`).join(' ')}<br><small>${Q[r.sh].e} ${Q[r.sh].n} · giorno ${r.d}</small></div></div>`).join(''):'<p class="note">Le recensioni compariranno qui appena servi i primi clienti.</p>');
+ }
  if(openT==='sedi'){
   b.innerHTML='<p class="note">Apri pizzerie in altri quartieri: ognuno ha clienti diversi. Lavori in una sede al giorno (si sceglie a pizzeria chiusa); le altre incassano da sole se hanno almeno un pizzaiolo e un cameriere. Ogni sede ha forni, staff, dispensa, prezzi e stelle propri; le ricette valgono ovunque.</p>'+
   Object.entries(Q).map(([k,q])=>{const sh=S.shops[k];
@@ -535,6 +653,8 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.id==='mok')return closeModal();
  if(t.id==='call')return callCustomer();
+ if(t.id==='trophy')return openSheet(openT==='obiettivi'?null:'obiettivi');
+ if(t.id==='stars')return openSheet(openT==='recensioni'?null:'recensioni');
  if(t.id==='openDay'){S.prep=0;S.t=0;spawnT=1.2;openSheet(null);save();render();toast('☀️ Si apre! Arrivano i clienti');sCash();return}
  if(t.dataset.t)return openSheet(t.dataset.t);
  if(t.hasAttribute('data-close'))return openSheet(null);
