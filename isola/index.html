@@ -209,7 +209,7 @@ const EXP={
    {l:'Portarle via intere',sk:'costruire',p:.6,w:{cibo:7},wt:'Le anfore arrivano intatte alla barca.',f:{cibo:1},ft:'Quasi tutte si rompono per strada.'}]}],
  vulcano:[
   {t:'La terra trema',x:'Il monte borbotta. Vicino al cratere si intravede un\'apertura nella roccia.',o:[
-   {l:'Salire verso il cratere',sk:'esplorare',p:.45,w:{carta:1,pietra:2},wt:'Nella grotta, un cofanetto annerito: dentro, un frammento di carta nautica!',f:{hurt:2},ft:'Una pioggia di cenere: {v} si ustiona gravemente.'},
+   {l:'Salire verso il cratere',sk:'esplorare',p:.45,w:{carta:1,pietra:2},wt:'Nella grotta, un cofanetto annerito: dentro, un frammento di carta nautica!',f:{hurt:1},ft:'Una pioggia di cenere: {v} si ustiona.'},
    {l:'Tornare alla barca',p:1,w:{},wt:'Il monte non è un posto per voi, non oggi.'}]},
   {t:'Ossidiana luccicante',x:'Lastre di vetro nero ai piedi del vulcano.',o:[
    {l:'Raccoglierla',sk:'pietra',p:.6,w:{pietra:6},wt:'Pietra dura e tagliente: perfetta per gli attrezzi.',f:{hurt:1},ft:'{v} si taglia le mani.'},
@@ -294,6 +294,16 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.ppl)S=fresh();
 const addLog=(d,lines)=>{const l=S.log[S.log.length-1];if(l&&l.d===d)l.t.push(...lines);else S.log.push({d,t:lines});if(S.log.length>80)S.log.shift()};
+// frammenti di carta: quanti ne servono ancora e dove sono
+const CARTA_T=['relitto','rovine','vulcano'];
+function fixCarta(){
+ if(S.over||S.b.veliero||(S.proj&&S.proj.id==='veliero'))return;
+ const have=S.res.carta+((S.exp&&S.exp.loot.carta)||0),left=S.isl.filter(i=>i.carta).length;
+ let miss=3-have-left;
+ // un frammento perso (equipaggio scomparso dopo averlo trovato) torna sulla sua isola
+ S.isl.filter(i=>CARTA_T.includes(i.t)&&!i.carta).forEach(i=>{if(miss>0){i.carta=1;miss--}});
+}
+fixCarta();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // ================= aiuti =================
@@ -413,10 +423,16 @@ function islandPanel(){
  else if(i.d>range)why=`Troppo lontana per la ${B('scialuppa')?'scialuppa':'canoa'}: ${i.d} giorni di viaggio.${B('scialuppa')?'':' Con la scialuppa ci arrivi.'}`;
  else if(away)why='La barca è già in spedizione.';
  return `<div class="card"><b class="hand" style="font-size:26px">${i.n}</b>
-  <p class="small" style="margin:2px 0">${t.hint} · viaggio: ${i.d} ${i.d>1?'giorni':'giorno'} per tratta${i.visits?` · esplorata ${i.visits} ${i.visits>1?'volte':'volta'}`:' · mai esplorata'}${i.visits&&i.carta?' · <span class="ko">qualcosa di prezioso ti è sfuggito…</span>':''}</p>
+  <p class="small" style="margin:2px 0">${t.hint} · viaggio: ${i.d} ${i.d>1?'giorni':'giorno'} per tratta${i.visits?` · esplorata ${i.visits} ${i.visits>1?'volte':'volta'}`:' · mai esplorata'}</p>${i.visits&&i.carta?`<p class="small ko" style="margin:2px 0">📜 Qui c'è ancora un frammento della carta nautica. Nella spedizione cerca la scelta segnata con 📜${i.tries?`: dopo ${i.tries} ${i.tries>1?'tentativi':'tentativo'} è più facile`:''}.</p>`:''}
   ${why?`<p class="small ko">${why}</p>`:`<button class="btn go" id="plan" style="width:100%">⛵ Organizza la spedizione</button>`}</div>`;
 }
-function renderMap(){return `<section id="map"><h2>L'arcipelago</h2>${mapSVG()}<div id="isl">${islandPanel()}</div></section>`}
+function cartaNote(){
+ if(S.b.veliero||(S.proj&&S.proj.id==='veliero'))return '';
+ const have=S.res.carta,trip=(S.exp&&S.exp.loot.carta)||0,where=S.isl.filter(i=>i.carta);
+ const known=where.filter(i=>i.visits).map(i=>i.n),unk=where.length-known.length;
+ return `<p class="note">📜 Carta nautica: <b>${have}/3</b>${trip?` (+${trip} in arrivo con la spedizione)`:''}.${where.length?` Mancano: ${[...known,...(unk?[`${unk} in ${unk>1?'isole':"un'isola"} ancora da esplorare (relitti, rovine, vulcani)`]:[])].join(', ')}.`:''}</p>`;
+}
+function renderMap(){return `<section id="map"><h2>L'arcipelago</h2>${cartaNote()}${mapSVG()}<div id="isl">${islandPanel()}</div></section>`}
 
 // ================= diario =================
 function renderDiary(){
@@ -445,12 +461,13 @@ function modal(html,cb){$('#modal .box').innerHTML=html;$('#modal').classList.ad
 function closeModal(){$('#modal').classList.remove('open');const f=onClose;onClose=null;render();f&&f()}
 
 // probabilità di successo di una scelta per un gruppo di persone
-function chance(o,group){if(o.p>=1)return 1;let c=o.p;const who=o.sk&&group.find(p=>p.sk===o.sk);if(who)c+=.25;c+=.04*(group.length-1);return Math.min(.95,c)}
+function chance(o,group){if(o.p>=1)return 1;let c=o.p;if(o.w&&o.w.carta&&cur&&cur.i&&cur.i.carta)c+=.15*(cur.i.tries||0);const who=o.sk&&group.find(p=>p.sk===o.sk);if(who)c+=.25;c+=.04*(group.length-1);return Math.min(.95,c)}
 function optHtml(o,i,group){
  const c=chance(o,group),who=o.sk&&group.find(p=>p.sk===o.sk);
  const cost=o.cost?` (${Object.entries(o.cost).map(([k,v])=>`-${v} <span class="sep">${RES[k].e}</span>`).join(' ')})`:'';
  const dis=o.cost&&!canPay(o.cost);
- return `<button class="btn" data-o="${i}" ${dis?'disabled':''}><span>${o.l}${cost}</span><small>${c>=1?'sicuro':`${Math.round(c*100)}%`}${who?` · ${SK[o.sk].e} ${who.n}`:o.sk?` · ${SK[o.sk].e} aiuta`:''}</small></button>`;
+ const cm=o.w&&o.w.carta&&cur&&cur.i&&cur.i.carta?' 📜':'';
+ return `<button class="btn" data-o="${i}" ${dis?'disabled':''}><span>${o.l}${cost}${cm}</span><small>${c>=1?'sicuro':`${Math.round(c*100)}%`}${who?` · ${SK[o.sk].e} ${who.n}`:o.sk?` · ${SK[o.sk].e} aiuta`:''}</small></button>`;
 }
 
 // ================= fine giornata =================
@@ -537,7 +554,9 @@ function sail(){
  S.ppl.forEach(p=>{if(crew.includes(p.id))p.away=away});
  S.exp={isl:i.id,crew,left:away,loot:{...ITYPE[i.t].loot}};
  i.visits++;S.isl.forEach(z=>{if(Math.hypot(z.x-i.x,z.y-i.y)<140)z.seen=true});
- const pool=EXP[i.t].slice();const evs=i.visits>1?[pick(pool),pick(EXP.gen)]:shuffle(pool).slice(0,2);
+ const pool=EXP[i.t].slice();let evs=i.visits>1?[pick(pool),pick(EXP.gen)]:shuffle(pool).slice(0,2);
+ const cev=i.carta&&pool.find(ev=>ev.o.some(o=>o.w&&o.w.carta));
+ if(cev&&!evs.includes(cev))evs[0]=cev;
  if(Math.random()<.4)evs.splice(1,0,pick(EXP.gen));
  cur={mode:'exp',i,evs,k:0,log:[]};plan=null;save();
  expCard();
@@ -552,7 +571,7 @@ function expCard(){
 function expEnd(){
  const {i}=cur,e=S.exp,grp=crewNow();cur=null;
  const back=grp.length?`Rientro previsto tra <b>${e.left}</b> ${e.left>1?'giorni':'giorno'}: il bottino arriverà al campo con loro.`:'Nessuno farà ritorno da questa spedizione.';
- if(!grp.length)S.exp=null;
+ if(!grp.length){if(e.loot.carta)i.carta=1;S.exp=null}
  save();
  modal(`<div class="who">${i.n}</div><h3>Si riparte</h3><p>Bottino: ${resTxt(e.loot)||'nulla'}${e.loot.surv?` e ${e.loot.surv} ${e.loot.surv>1?'nuovi compagni':'nuovo compagno'}`:''}.</p><p>${back}</p><div class="opts"><button class="btn go" data-close>Torna al campo</button></div>`);
 }
@@ -561,7 +580,8 @@ function expEnd(){
 function resolve(n){
  const {ev,group,mode}=cur,o=ev.o[n];
  if(o.cost){if(!canPay(o.cost))return;pay(o.cost)}
- const okk=Math.random()<chance(o,group);const fx=okk?o.w:(o.f||{});let txt=(okk?o.wt:o.ft)||'';
+ const okk=Math.random()<chance(o,group);
+ if(!okk&&mode==='exp'&&o.w&&o.w.carta&&cur.i.carta)cur.i.tries=(cur.i.tries||0)+1;const fx=okk?o.w:(o.f||{});let txt=(okk?o.wt:o.ft)||'';
  const lines=[];
  const victim=mode==='home'&&fx.target?cur.v:pick(group);
  Object.entries(fx).forEach(([k,v])=>{
