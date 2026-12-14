@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3b2a17">
+<title>L'isola del naufragio</title>
+<meta name="claude:search" content="L'isola del naufragio è un gioco gestionale e d'avventura a turni per telefono, disegnato come una mappa a china e acquerello su pergamena. Si guida un gruppo di naufraghi: ogni giorno si assegnano i compiti, si costruiscono capanne e barche e si affrontano imprevisti a scelta. Con la canoa si parte in spedizione verso le isole nella nebbia per trovare risorse, altri sopravvissuti e i frammenti della carta nautica che servono a costruire il veliero per tornare a casa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#efe0bd;--paper2:#f6ebcf;--ink:#3b2a17;--ink2:#6b4f2a;--red:#8b2c1a;--sea:#8aa3a8;--leaf:#6f9a5e;--edge:#b89a68}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2a1d10;overflow:hidden}
+body{font:16px/1.4 "IM Fell English",Georgia,serif;color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.hand{font-family:Caveat,cursive;font-weight:700}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip;
+ background:var(--paper) radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(120,80,30,.28));padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* barra risorse */
+#top{display:flex;align-items:center;gap:4px;padding:8px 10px 6px;border-bottom:2px solid var(--ink2);position:relative;z-index:2}
+#res{flex:1;display:flex;justify-content:space-between;gap:2px}
+#res span{font-family:Caveat,cursive;font-weight:700;font-size:22px;display:flex;align-items:center;gap:1px;line-height:1}
+#res span.z{opacity:.35}
+#day{font-family:Caveat,cursive;font-weight:700;font-size:22px;padding-left:8px;border-left:2px solid var(--ink2);white-space:nowrap}
+.sep{filter:sepia(.55) saturate(.8)}
+
+main{flex:1;overflow-y:auto;position:relative;z-index:1;padding:0 12px 12px}
+h2{font-family:Caveat,cursive;font-size:32px;line-height:1;margin:12px 0 4px}
+.note{font-style:italic;color:var(--ink2);font-size:15px;margin:0 0 10px}
+
+/* pulsanti e card */
+.card{background:var(--paper2);border:2px solid var(--ink2);border-radius:4px;box-shadow:3px 3px 0 var(--edge);padding:8px 10px;margin-bottom:10px}
+.btn{background:#e9d6a8;border:2px solid var(--ink);border-radius:3px;box-shadow:2px 2px 0 var(--ink2);padding:8px 12px;min-height:44px;font-style:italic;font-size:16px}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn.go{background:var(--red);color:#f6ebcf;border-color:#3b1408}
+.row{display:flex;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--ink2)}
+
+/* villaggio */
+#village svg{width:100%;display:block;margin:6px 0 4px}
+.p{display:grid;grid-template-columns:44px 1fr;gap:2px 8px;align-items:center}
+.p .f{font-size:34px;line-height:1;grid-row:span 2;text-align:center}
+.p .nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.p .nm b{font-family:Caveat,cursive;font-size:24px;line-height:1}
+.hp{letter-spacing:1px;color:var(--red);font-size:15px;white-space:nowrap}.hp i{font-style:normal;color:#c8b48a}
+.tasks{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
+.tasks button{border:2px solid transparent;border-radius:20px;padding:2px 0;font-size:12px;display:flex;flex-direction:column;align-items:center;min-height:44px;color:var(--ink2)}
+.tasks button span{font-size:20px;line-height:1.1}
+.tasks button.on{border-color:var(--ink);background:#e9d6a8;color:var(--ink);font-weight:700}
+.tasks button.sk:after{content:"★";font-size:10px;color:var(--red);margin-top:-2px}
+.away{grid-column:1/-1;font-style:italic;color:var(--red);margin-top:4px}
+
+/* costruzioni */
+.b{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center}
+.b .ic{font-size:28px;text-align:center}
+.b b{font-family:Caveat,cursive;font-size:24px;line-height:1}
+.cost{font-size:14px}.cost .no{color:var(--red);text-decoration:underline wavy}
+.bar{height:10px;border:1.5px solid var(--ink);border-radius:6px;margin-top:4px;overflow:hidden;background:var(--paper)}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--ink2) 0 4px,#8b6a3d 4px 8px)}
+.done{opacity:.75}
+
+/* mappa */
+#map svg{width:100%;display:block;touch-action:manipulation}
+#map .isl{cursor:pointer}
+#isl{min-height:120px}
+
+/* diario */
+.entry{border-bottom:1px dashed var(--ink2);padding:8px 2px}
+.entry b{font-family:Caveat,cursive;font-size:22px}
+.entry p{margin:2px 0}
+
+/* fine giornata e schede */
+#end{position:relative;z-index:2;padding:8px 12px 6px;border-top:2px solid var(--ink2)}
+#end .btn{width:100%;font-size:19px;min-height:50px}
+nav{display:flex;position:relative;z-index:2;background:var(--ink);padding:4px 4px 6px}
+nav button{flex:1;color:#e9d6a8;display:flex;flex-direction:column;align-items:center;font-size:13px;min-height:52px;border-radius:4px;padding-top:2px}
+nav button span{font-size:22px;line-height:1.2}
+nav button.on{background:#5c4224;color:#fff}
+nav .dot{width:9px;height:9px;border-radius:50%;background:#e0a33a;display:none;position:absolute;margin-left:22px}
+
+/* finestre */
+#modal{position:absolute;inset:0;z-index:20;background:rgba(42,29,16,.65);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+#modal.open{display:flex}
+#modal .box{margin:auto;background:var(--paper2);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink2);border-radius:3px;padding:16px;width:100%;max-width:400px;animation:in .25s}
+@keyframes in{from{transform:scale(.94) rotate(-1deg);opacity:0}}
+#modal h3{font-family:Caveat,cursive;font-size:34px;line-height:1;margin:0 0 6px}
+#modal .who{font-style:italic;color:var(--ink2);font-size:15px}
+#modal p{margin:6px 0}
+#modal .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#modal .opts .btn{text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}
+#modal .opts small{font-style:normal;font-size:13px;color:var(--ink2);white-space:nowrap}
+#modal ul{padding-left:18px;margin:6px 0}
+#modal li{margin:2px 0}
+.ok{color:#3d6b2f}.ko{color:var(--red)}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:8px 0}
+.crew button{border:2px solid var(--ink2);border-radius:4px;padding:4px 6px;text-align:left;min-height:44px;background:var(--paper)}
+.crew button.on{background:#e9d6a8;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink2)}
+.crew button:disabled{opacity:.4}
+#toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--paper2);padding:6px 14px;border-radius:3px;font-style:italic;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+@media (max-width:380px){#top{padding:6px 6px 4px}#res span{font-size:17px}#res .sep{font-size:14px}#day{font-size:17px;padding-left:5px}}
+@media (max-height:640px){#modal h3{font-size:28px}.p .f{font-size:28px}nav button{min-height:46px;font-size:12px}#end .btn{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><div id="res"></div><div id="day"></div></div>
+ <main id="view"></main>
+ <div id="end"><button class="btn go" id="endDay">🌙 Chiudi la giornata</button></div>
+ <nav>
+  <button data-v="village" class="on"><span class="sep">🏕️</span>Villaggio</button>
+  <button data-v="build"><span class="sep">🔨</span>Costruire</button>
+  <button data-v="map"><span class="sep">🧭</span>Mappa</button>
+  <button data-v="diary"><span class="sep">📖</span>Diario</button>
+ </nav>
+ <div id="modal"><div class="box"></div></div>
+ <div id="toast"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <filter id="wc"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter>
+  <filter id="wc2"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><path d="M0 4.5h9" stroke="#8aa3a8" stroke-width="1" opacity=".55"/></pattern>
+ </defs>
+</svg>
+
+<script>
+{
+// ================= dati =================
+const KEY='isola-naufragio-v1';
+const RES={legna:{e:'🪵',n:'legna'},cibo:{e:'🐟',n:'cibo'},pietra:{e:'🪨',n:'pietra'},corda:{e:'🪢',n:'corda'},semi:{e:'🌱',n:'semi'},carta:{e:'📜',n:'carta nautica'}};
+// abilità: chi la possiede rende di più nel compito omonimo o aiuta negli imprevisti
+const SK={pesca:{e:'🎣',n:'pesca'},legna:{e:'🪓',n:'legname'},pietra:{e:'⛏️',n:'pietra'},costruire:{e:'🔨',n:'costruire'},esplorare:{e:'🧭',n:'esplorare'},cure:{e:'🩹',n:'cure'}};
+const TASK={pesca:{e:'🎣',n:'Pesca'},legna:{e:'🪓',n:'Legna'},pietra:{e:'⛏️',n:'Pietra'},costruire:{e:'🔨',n:'Cantiere'},riposo:{e:'💤',n:'Riposo'}};
+const PEOPLE=[['Marta','👩'],['Elio','🧔'],['Bruna','👵'],['Tommaso','👨'],['Ines','👩‍🦱'],['Nico','👨‍🦱'],['Greta','👱‍♀️'],['Aldo','👴'],['Viola','👩‍🦰'],['Sandro','👨‍🦰'],['Lea','👩‍🦳'],['Ugo','👨‍🦳'],['Nora','🧑‍🦰'],['Piero','🧑']];
+
+const BLD={
+ canoa:{n:'Canoa',e:'🛶',d:'Permette le spedizioni: 2 persone, isole fino a 2 giorni di viaggio.',c:{legna:8},w:3,max:1},
+ capanna:{n:'Capanna',e:'🛖',d:'Riparo per 3 persone quando arrivano le tempeste.',c:{legna:6,pietra:2},w:3,max:4},
+ essiccatoio:{n:'Essiccatoio',e:'🐟',d:'+1 cibo per ogni persona a pesca.',c:{legna:5},w:2,max:1},
+ laboratorio:{n:'Laboratorio',e:'🔨',d:'+1 legna e +1 pietra per chi raccoglie.',c:{legna:8,pietra:5},w:4,max:1},
+ orto:{n:'Orto',e:'🌱',d:'+3 cibo ogni giorno, senza lavoro. Servono semi.',c:{legna:4,semi:1},w:2,max:3},
+ vedetta:{n:'Torre di vedetta',e:'🗼',d:'Rivela le isole lontane e avvisa delle tempeste.',c:{legna:10,pietra:4},w:4,max:1},
+ scialuppa:{n:'Scialuppa',e:'⛵',d:'Spedizioni di 3 persone, fino a 3 giorni di viaggio.',c:{legna:14,pietra:4,corda:2},w:5,max:1,req:'canoa'},
+ veliero:{n:'Veliero',e:'🚢',d:'La nave per tornare a casa. Serve la carta nautica completa (3 frammenti).',c:{legna:30,pietra:10,corda:6,carta:3},w:12,max:1,req:'scialuppa'}
+};
+
+const ITYPE={
+ foresta:{n:['Isola dei Pini','Bosco Grande','Isola Verde'],col:'#6f9a5e',hint:'Alberi altissimi: legna e liane.',loot:{legna:3}},
+ scogliera:{n:['Scoglio del Corvo','Rupi Bianche'],col:'#a39a86',hint:'Pareti di roccia: pietra e nidi.',loot:{pietra:3}},
+ laguna:{n:['Laguna Smeraldo','Baia Tranquilla'],col:'#7fb0a6',hint:'Acque basse piene di pesci.',loot:{cibo:4}},
+ relitto:{n:['Secca del Relitto','Costa dei Naufragi'],col:'#b89a68',hint:'Resti di navi: corde e forse altro.',loot:{corda:1}},
+ rovine:{n:['Isola delle Rovine','Colle del Tempio'],col:'#9fa86a',hint:'Pietre scolpite e piante strane.',loot:{semi:1}},
+ villaggio:{n:['Villaggio Perduto','Isola del Fumo'],col:'#b5a06e',hint:'Si vede del fumo: c\'è qualcuno?',loot:{cibo:2}},
+ vulcano:{n:['Monte di Fuoco','Isola Nera'],col:'#7d6a5a',hint:'Pericolosa, ma nasconde tesori.',loot:{pietra:2}}
+};
+
+// imprevisti delle spedizioni: p = probabilità base, sk = abilità che aiuta (+25%)
+// w/f = effetti in caso di successo/insuccesso; wt/ft = racconto
+const EXP={
+ foresta:[
+  {t:'Un bosco di alberi altissimi',x:'Tronchi dritti come alberi maestri. Abbatterli è faticoso.',o:[
+   {l:'Abbattere i più grandi',sk:'legna',p:.55,w:{legna:8},wt:'Due tronchi enormi, legati e trascinati fino alla barca.',f:{hurt:1},ft:'Un ramo cade di traverso: {v} si fa male.'},
+   {l:'Raccogliere i rami caduti',p:1,w:{legna:3},wt:'Un carico modesto, ma senza rischi.'}]},
+  {t:'Liane robuste',x:'Tra gli alberi pendono liane spesse come funi.',o:[
+   {l:'Intrecciare delle corde',sk:'costruire',p:.6,w:{corda:2},wt:'Mani esperte: due rotoli di corda resistente.',f:{},ft:'Le liane si sfilacciano. Niente da fare.'},
+   {l:'Lasciarle stare',p:1,w:{},wt:'Proseguite oltre.'}]}],
+ scogliera:[
+  {t:'Una vena di pietra chiara',x:'La roccia qui si spacca in blocchi regolari.',o:[
+   {l:'Estrarre i blocchi',sk:'pietra',p:.55,w:{pietra:7},wt:'Blocchi perfetti per costruire.',f:{hurt:1},ft:'Una frana: {v} resta sotto i sassi, per fortuna non gravemente.'},
+   {l:'Raccogliere ciottoli',p:1,w:{pietra:3},wt:'Qualche pietra utile.'}]},
+  {t:'Nidi sulla parete',x:'Centinaia di uccelli marini e le loro uova, in alto sulla roccia.',o:[
+   {l:'Arrampicarsi',sk:'esplorare',p:.5,w:{cibo:6},wt:'Un bottino di uova: stasera si mangia bene.',f:{hurt:1},ft:'{v} scivola sulla roccia bagnata.'},
+   {l:'Lasciar perdere',p:1,w:{},wt:'Meglio non rischiare.'}]}],
+ laguna:[
+  {t:'Acque piene di pesci',x:'Banchi argentati brillano sotto la superficie.',o:[
+   {l:'Pescare con la rete',sk:'pesca',p:.65,w:{cibo:8},wt:'La rete torna su piena.',f:{cibo:2},ft:'La rete si strappa: solo qualche pesce.'},
+   {l:'Pescare a mano',p:1,w:{cibo:3},wt:'Pochi pesci, ma buoni.'}]},
+  {t:'Una tartaruga incagliata',x:'Una grossa tartaruga è rimasta intrappolata tra gli scogli.',o:[
+   {l:'Aiutarla a tornare in mare',p:1,w:{heal:1},wt:'La tartaruga si allontana lenta. Un buon presagio: il gruppo si sente più forte.'},
+   {l:'Non perdere tempo',p:1,w:{},wt:'Proseguite.'}]}],
+ relitto:[
+  {t:'Lo scafo di una nave arenata',x:'Una nave sventrata, inclinata sulla sabbia. La stiva è buia.',o:[
+   {l:'Entrare nella stiva',sk:'esplorare',p:.55,w:{corda:2,carta:1},wt:'Tra casse marce trovate corde intatte e un astuccio di cuoio.',f:{hurt:1},ft:'Il legno marcio cede: {v} cade nella stiva.'},
+   {l:'Recuperare il sartiame da fuori',p:1,w:{corda:1},wt:'Qualche metro di corda ancora buona.'}]},
+  {t:'Un baule chiuso',x:'Sulla spiaggia, un baule con una serratura arrugginita.',o:[
+   {l:'Forzare la serratura',sk:'costruire',p:.6,w:{corda:1,semi:1},wt:'Dentro: corda e un sacchetto di semi asciutti.',f:{},ft:'La serratura non cede.'},
+   {l:'Spaccarlo a sassate',p:.4,w:{corda:1},wt:'Il coperchio si apre: un po\' di corda.',f:{hurt:1},ft:'Una scheggia ferisce {v}.'}]}],
+ rovine:[
+  {t:'Un tempio tra le liane',x:'Scale di pietra scendono nel buio. Sui muri, disegni di stelle e di navi.',o:[
+   {l:'Scendere nel tempio',sk:'esplorare',p:.5,w:{carta:1},wt:'In una nicchia, una pelle dipinta: un pezzo di mappa!',f:{hurt:1},ft:'Un gradino crolla sotto i piedi di {v}.'},
+   {l:'Ricopiare i disegni dei muri',p:1,w:{semi:1},wt:'Mentre disegnate, notate piante mai viste: raccogliete dei semi.'}]},
+  {t:'Un orto selvatico',x:'Qualcuno, tanto tempo fa, coltivava qui.',o:[
+   {l:'Raccogliere i semi',p:1,w:{semi:2},wt:'Semi di ortaggi, ancora buoni.'},
+   {l:'Raccogliere i frutti',p:1,w:{cibo:5},wt:'Frutti maturi e dolci.'}]}],
+ villaggio:[
+  {t:'Fumo tra le capanne',x:'Un villaggio abbandonato, ma da un camino esce del fumo.',o:[
+   {l:'Avvicinarsi con cautela',sk:'esplorare',p:.7,w:{surv:1},wt:'Un altro naufrago! È sfinito, ma felice di unirsi a voi.',f:{},ft:'Il fuoco è spento da poco: chiunque fosse, è fuggito.'},
+   {l:'Chiamare a gran voce',p:.5,w:{surv:1},wt:'Una voce risponde: un naufrago corre verso di voi.',f:{hurt:1},ft:'Rispondono dei cinghiali. {v} viene travolto nella fuga.'}]},
+  {t:'Dispense abbandonate',x:'In una capanna ci sono anfore sigillate.',o:[
+   {l:'Aprirle',p:1,w:{cibo:4,semi:1},wt:'Cibo secco e semi.'},
+   {l:'Portarle via intere',sk:'costruire',p:.6,w:{cibo:7},wt:'Le anfore arrivano intatte alla barca.',f:{cibo:1},ft:'Quasi tutte si rompono per strada.'}]}],
+ vulcano:[
+  {t:'La terra trema',x:'Il monte borbotta. Vicino al cratere si intravede un\'apertura nella roccia.',o:[
+   {l:'Salire verso il cratere',sk:'esplorare',p:.45,w:{carta:1,pietra:2},wt:'Nella grotta, un cofanetto annerito: dentro, un frammento di carta nautica!',f:{hurt:2},ft:'Una pioggia di cenere: {v} si ustiona gravemente.'},
+   {l:'Tornare alla barca',p:1,w:{},wt:'Il monte non è un posto per voi, non oggi.'}]},
+  {t:'Ossidiana luccicante',x:'Lastre di vetro nero ai piedi del vulcano.',o:[
+   {l:'Raccoglierla',sk:'pietra',p:.6,w:{pietra:6},wt:'Pietra dura e tagliente: perfetta per gli attrezzi.',f:{hurt:1},ft:'{v} si taglia le mani.'},
+   {l:'Lasciarla',p:1,w:{},wt:'Proseguite.'}]}],
+ gen:[
+  {t:'Una sorgente d\'acqua dolce',x:'Un ruscello limpido scende dalle colline.',o:[
+   {l:'Riposarsi alla sorgente',p:1,w:{heal:1},wt:'Acqua fresca e un po\' di riposo: tutti si sentono meglio.'},
+   {l:'Risalire il ruscello',sk:'esplorare',p:.5,w:{legna:3,semi:1},wt:'Il ruscello porta a una radura ricca di legna e piante.',f:{hurt:1},ft:'{v} si storce una caviglia tra i sassi.'}]},
+  {t:'Granchi giganti',x:'La spiaggia brulica di granchi grandi come cappelli.',o:[
+   {l:'Cacciarli',sk:'pesca',p:.6,w:{cibo:5},wt:'Una cena da re.',f:{hurt:1},ft:'Una chela si chiude sulla mano di {v}.'},
+   {l:'Girare al largo',p:1,w:{},wt:'Meglio lasciarli in pace.'}]}]
+};
+
+// imprevisti al villaggio (all'alba)
+const VEV=[
+ {id:'storm',t:'Una tempesta all\'orizzonte',x:'Nuvole nere corrono verso l\'isola. Il vento sta già girando.',o:[
+  {l:'Rinforzare i ripari',cost:{legna:3},p:1,w:{},wt:'Pali e corde in più: la tempesta passa senza danni.'},
+  {l:'Sperare che passi',p:.45,w:{},wt:'La tempesta sfiora l\'isola e si allontana. Fortuna.',f:{lose:.3,storm:1},ft:'Il vento porta via parte delle scorte; chi dorme senza riparo prende freddo.'}]},
+ {t:'Una cassa portata dalla marea',x:'Sugli scogli, oltre la risacca, galleggia una cassa.',o:[
+  {l:'Recuperarla a nuoto',sk:'pesca',p:.65,w:{corda:2,semi:1},wt:'Dentro: corda e semi.',f:{hurt:1},ft:'Un\'onda sbatte {v} contro gli scogli.'},
+  {l:'Aspettare la bassa marea',p:.5,w:{legna:4},wt:'La marea la lascia sulla spiaggia: legna buona, almeno.',f:{},ft:'La marea se la porta via.'}]},
+ {t:'Febbre al campo',x:'{v} si sveglia scottando di febbre.',o:[
+  {l:'Preparare un brodo caldo',cost:{cibo:3},p:1,w:{},wt:'Il brodo fa miracoli: la febbre passa in fretta.'},
+  {l:'Affidarsi alle cure',sk:'cure',p:.5,w:{},wt:'Erbe e impacchi: la febbre scende.',f:{hurt:1,target:1},ft:'La febbre resiste: {v} è indebolito.'}]},
+ {t:'Topi nelle scorte',x:'Di notte qualcosa ha rosicchiato le provviste.',o:[
+  {l:'Costruire una cassa di legno',cost:{legna:2},p:1,w:{},wt:'Le scorte ora sono al sicuro.'},
+  {l:'Lasciar perdere',p:1,w:{lose:.25,only:'cibo'},wt:'I topi si prendono una parte del cibo.'}]},
+ {t:'Un branco di delfini',x:'All\'alba, decine di delfini saltano nella baia.',o:[
+  {l:'Fermarsi a guardarli',p:1,w:{heal:1},wt:'Una scena che scalda il cuore: tutti recuperano un po\' di forze.'}]},
+ {t:'Un naufrago su una zattera',x:'Una zattera malconcia si arena sulla spiaggia, con una persona stremata a bordo.',o:[
+  {l:'Accoglierla al campo',cost:{cibo:2},p:1,w:{surv:1},wt:'Una bocca in più da sfamare, ma anche due braccia in più.'},
+  {l:'Darle solo acqua e cibo',cost:{cibo:1},p:1,w:{},wt:'Il naufrago ringrazia e riparte verso un\'altra isola.'}]},
+ {t:'Una balena spiaggiata',x:'Sulla spiaggia nord c\'è una balena morta.',o:[
+  {l:'Recuperare carne e grasso',p:1,w:{cibo:8},wt:'Un lavoro sgradevole, ma il cibo abbonda.'},
+  {l:'Lasciarla al mare',p:1,w:{},wt:'Il mare se la riprende.'}]}
+];
+
+// ================= stato =================
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s);
+const HOME={x:180,y:250};
+
+function newPerson(sk){
+ const used=new Set((S?S.ppl:[]).map(p=>p.n));
+ const free=PEOPLE.filter(p=>!used.has(p[0]));const [n,f]=free.length?pick(free):[`Naufrago ${Math.random()*90+10|0}`,'🧑'];
+ return {id:Math.random().toString(36).slice(2,8),n,f,sk:sk||pick(Object.keys(SK)),hp:3,task:'pesca',away:0};
+}
+function blob(cx,cy,r){ // contorno irregolare di un'isola
+ const n=11,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=r*rnd(.72,1.15);pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.82])}
+ let d='';for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];d+=(i?'':`M${((pts[n-1][0]+p[0])/2).toFixed(1)} ${((pts[n-1][1]+p[1])/2).toFixed(1)} `)+`Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)} `}
+ return d+'Z';
+}
+function genIslands(){
+ const types=shuffle(['foresta','scogliera','laguna','relitto','rovine','villaggio','vulcano','foresta','laguna']);
+ let out=[],tries=0;
+ while(out.length<types.length){tries++;
+  if(tries>3000){out=[];tries=0} // posizioni troppo strette: si ricomincia
+  const a=rnd(0,Math.PI*2),r=rnd(80,210),x=HOME.x+Math.cos(a)*r,y=HOME.y+Math.sin(a)*r*1.05;
+  if(x<34||x>326||y<40||y>448)continue;
+  if(out.some(o=>Math.hypot(o.x-x,o.y-y)<66))continue;
+  out.push({x,y});
+ }
+ // le isole più vicine sono le più facili; il vulcano va lontano
+ out.sort((a,b)=>Math.hypot(a.x-HOME.x,a.y-HOME.y)-Math.hypot(b.x-HOME.x,b.y-HOME.y));
+ const vi=types.indexOf('vulcano');types.splice(vi,1);types.push('vulcano');
+ const usedN=new Set();
+ return out.map((o,i)=>{const t=types[i],d=Math.hypot(o.x-HOME.x,o.y-HOME.y);let n=pick(ITYPE[t].n);while(usedN.has(n))n=pick(ITYPE[t].n)+' '+'II';usedN.add(n);
+  return {id:'i'+i,t,n,x:+o.x.toFixed(1),y:+o.y.toFixed(1),d:d<115?1:d<170?2:3,path:blob(o.x,o.y,rnd(17,25)),seen:d<125||i<2,visits:0,carta:['relitto','rovine','vulcano'].includes(t)?1:0}});
+}
+function fresh(){
+ S=null;const sks=['pesca','legna','costruire','esplorare','cure'];
+ const s={day:1,res:{legna:4,cibo:12,pietra:0,corda:0,semi:0,carta:0},b:{},proj:null,exp:null,log:[],over:0,sel:null,homePath:blob(HOME.x,HOME.y,46)};
+ S=s;s.ppl=[];sks.forEach(k=>s.ppl.push(newPerson(k)));
+ s.ppl[0].task='pesca';s.ppl[1].task='legna';s.ppl[2].task='legna';s.ppl[3].task='pesca';s.ppl[4].task='riposo';
+ s.isl=genIslands();
+ s.log.push({d:1,t:['Il mare ci ha lasciati qui: cinque persone, qualche cassa e un falò. Attorno, isole avvolte nella nebbia.','Se costruiamo una canoa potremo esplorarle. E chissà: forse da qualche parte c\'è un modo per tornare a casa.']});
+ return s;
+}
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.ppl)S=fresh();
+const addLog=(d,lines)=>{const l=S.log[S.log.length-1];if(l&&l.d===d)l.t.push(...lines);else S.log.push({d,t:lines});if(S.log.length>80)S.log.shift()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ================= aiuti =================
+const B=k=>S.b[k]||0;
+const home=()=>S.ppl.filter(p=>!p.away);
+const shelter=()=>3+3*B('capanna');
+const boatCap=()=>B('scialuppa')?3:B('canoa')?2:0;
+const boatRange=()=>B('scialuppa')?3:B('canoa')?2:0;
+const resTxt=o=>Object.entries(o).filter(([k,v])=>RES[k]&&v).map(([k,v])=>`${v>0?'+':''}${v} <span class="sep">${RES[k].e}</span>`).join(' ');
+const hearts=h=>'♥'.repeat(Math.max(0,h))+'<i>'+'♥'.repeat(Math.max(0,3-h))+'</i>';
+const canPay=c=>Object.entries(c||{}).every(([k,v])=>S.res[k]>=v);
+const pay=c=>Object.entries(c||{}).forEach(([k,v])=>S.res[k]-=v);
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2000)}
+
+// ================= disegni =================
+const INK='#3b2a17';
+const G={
+ tree:(x,y,s=1)=>`<g stroke="${INK}" stroke-width="${1.6*s}" fill="none" stroke-linecap="round"><path d="M${x} ${y} q${2*s} ${-14*s} 0 ${-24*s}"/><path d="M${x} ${y-24*s} q${-10*s} ${-2*s} ${-15*s} ${6*s} M${x} ${y-24*s} q${9*s} ${-4*s} ${15*s} ${2*s} M${x} ${y-24*s} q${-3*s} ${-8*s} ${-10*s} ${-9*s} M${x} ${y-24*s} q${6*s} ${-7*s} ${12*s} ${-5*s}"/></g>`,
+ hut:(x,y,s=1)=>`<g stroke="${INK}" stroke-width="${1.6*s}" fill="#d9c28e"><path d="M${x-11*s} ${y} v${-10*s} h${22*s} v${10*s}z"/><path d="M${x-15*s} ${y-9*s} l${15*s} ${-13*s} l${15*s} ${13*s}z" fill="#b08a4e"/><path d="M${x-3*s} ${y} v${-6*s} h${6*s} v${6*s}" fill="${INK}"/></g>`,
+ rock:(x,y)=>`<g stroke="${INK}" stroke-width="1.5" fill="#b9b09b"><path d="M${x-12} ${y} l4 -12 l7 -4 l6 6 l5 10z"/><path d="M${x+4} ${y} l3 -7 l6 1 l3 6z"/></g>`,
+ wave:(x,y)=>`<path d="M${x-14} ${y} q4 -5 8 0 t8 0 t8 0 M${x-10} ${y-8} q4 -5 8 0 t8 0" stroke="${INK}" stroke-width="1.5" fill="none"/>`,
+ wreck:(x,y)=>`<g stroke="${INK}" stroke-width="1.6" fill="#a98656"><path d="M${x-14} ${y-6} q14 12 28 -2 l-4 8 h-20z"/><path d="M${x+2} ${y-5} l3 -18 M${x+5} ${y-23} l-10 6" fill="none"/></g>`,
+ ruin:(x,y)=>`<g stroke="${INK}" stroke-width="1.6" fill="#cbbf98"><rect x="${x-12}" y="${y-16}" width="5" height="16"/><rect x="${x+6}" y="${y-12}" width="5" height="12"/><path d="M${x-14} ${y-18} h20" fill="none"/></g>`,
+ volcano:(x,y)=>`<g stroke="${INK}" stroke-width="1.6"><path d="M${x-16} ${y} l11 -20 h8 l11 20z" fill="#8a7563"/><path d="M${x-2} ${y-22} q-6 -6 0 -10 q6 -4 2 -10" fill="none" stroke-dasharray="2 3"/></g>`,
+ fire:(x,y)=>`<g><path d="M${x-7} ${y} l14 0 M${x-6} ${y+2} l12 -4" stroke="${INK}" stroke-width="2"/><path d="M${x} ${y-2} q-7 -6 -1 -14 q1 6 4 4 q3 6 -3 10z" fill="#c8562a" stroke="${INK}" stroke-width="1.2"/></g>`,
+ canoe:(x,y,s=1)=>`<path d="M${x-14*s} ${y-3*s} q14 ${10*s} ${28*s} 0 q-14 ${4*s} ${-28*s} 0z" fill="#a0703a" stroke="${INK}" stroke-width="1.5"/>`,
+ boat:(x,y)=>`<g stroke="${INK}" stroke-width="1.5"><path d="M${x-16} ${y-4} q16 12 32 0z" fill="#a0703a"/><path d="M${x} ${y-4} v-22 l12 18z" fill="#efe3c4"/></g>`,
+ ship:(x,y)=>`<g stroke="${INK}" stroke-width="1.6"><path d="M${x-30} ${y-8} q30 18 60 0 l-6 9 h-48z" fill="#8a5a2b"/><path d="M${x-8} ${y-8} v-36 M${x+12} ${y-8} v-30" fill="none"/><path d="M${x-8} ${y-42} q14 10 0 28z M${x+12} ${y-36} q12 8 0 22z" fill="#f1e6c8"/></g>`,
+ rack:(x,y)=>`<g stroke="${INK}" stroke-width="1.5" fill="none"><path d="M${x-10} ${y} v-14 M${x+10} ${y} v-14 M${x-12} ${y-13} h24"/><path d="M${x-6} ${y-13} v6 M${x} ${y-13} v7 M${x+6} ${y-13} v6" stroke="#8b2c1a"/></g>`,
+ work:(x,y)=>`<g stroke="${INK}" stroke-width="1.5"><path d="M${x-12} ${y} v-8 h24 v8" fill="none"/><path d="M${x-14} ${y-8} h28" /><path d="M${x+4} ${y-10} l6 -8" /><path d="M${x+8} ${y-20} l5 3 -2 2z" fill="${INK}"/></g>`,
+ tower:(x,y)=>`<g stroke="${INK}" stroke-width="1.5" fill="none"><path d="M${x-8} ${y} l4 -34 h8 l4 34 M${x-6} ${y-12} h12 M${x-5} ${y-24} h10"/><path d="M${x-9} ${y-34} h18 l-9 -8z" fill="#b08a4e"/></g>`,
+ garden:(x,y)=>`<g stroke="${INK}" stroke-width="1.2"><rect x="${x-14}" y="${y-10}" width="28" height="14" fill="#9a7a45"/>${[0,1,2,3].map(i=>`<path d="M${x-10+i*7} ${y-2} q-2 -5 0 -7 q2 2 0 7" fill="#6f9a5e"/>`).join('')}</g>`,
+ person:(x,y)=>`<g stroke="${INK}" stroke-width="1.3" fill="none"><circle cx="${x}" cy="${y-11}" r="2.6"/><path d="M${x} ${y-8} v5 M${x} ${y-3} l-3 4 M${x} ${y-3} l3 4 M${x-3} ${y-6} h6"/></g>`
+};
+
+// ================= villaggio =================
+function villageSVG(){
+ const p=S.proj?S.proj.id:null,ghost=k=>p===k?' opacity=".35" stroke-dasharray="3 3"':'';
+ let g='';
+ const has=k=>B(k)||p===k;
+ g+=`<rect width="360" height="230" fill="url(#hatch)"/>`;
+ g+=`<g filter="url(#wc)"><path d="M40 125 C30 70 100 38 180 42 C268 46 330 80 322 130 C314 182 252 206 180 204 C100 202 48 176 40 125Z" fill="#c9b27a" opacity=".85"/><path d="M75 122 C70 82 120 62 180 64 C246 66 290 92 284 126 C278 162 232 180 180 178 C120 176 80 158 75 122Z" fill="#7fa46a" opacity=".75"/></g>`;
+ g+=`<path d="M40 125 C30 70 100 38 180 42 C268 46 330 80 322 130 C314 182 252 206 180 204 C100 202 48 176 40 125Z" fill="none" stroke="${INK}" stroke-width="2.2"/>`;
+ g+=G.tree(70,118,.9)+G.tree(300,120,.85)+G.tree(110,82,.8)+G.tree(258,74,.75);
+ g+=G.fire(180,140);
+ // persone al campo
+ home().slice(0,10).forEach((q,i)=>{const a=i/Math.max(1,Math.min(10,home().length))*Math.PI*2;g+=G.person(180+Math.cos(a)*24,146+Math.sin(a)*10)});
+ const hutPos=[[128,108],[232,104],[112,150],[250,150]];
+ for(let i=0;i<Math.min(4,B('capanna')+(p==='capanna'?1:0));i++)g+=`<g${i>=B('capanna')?ghost('capanna'):''}>${G.hut(hutPos[i][0],hutPos[i][1])}</g>`;
+ if(has('essiccatoio'))g+=`<g${ghost('essiccatoio')}>${G.rack(212,170)}</g>`;
+ if(has('laboratorio'))g+=`<g${ghost('laboratorio')}>${G.work(150,175)}</g>`;
+ if(has('vedetta'))g+=`<g${ghost('vedetta')}>${G.tower(286,96)}</g>`;
+ for(let i=0;i<Math.min(3,B('orto')+(p==='orto'?1:0));i++)g+=`<g${i>=B('orto')?ghost('orto'):''}>${G.garden(98+i*32,196)}</g>`;
+ if(has('canoa')&&!(S.exp&&!B('scialuppa')))g+=`<g${ghost('canoa')}>${G.canoe(66,200)}</g>`;
+ if(has('scialuppa')&&!(S.exp&&B('scialuppa')))g+=`<g${ghost('scialuppa')}>${G.boat(296,206)}</g>`;
+ if(has('veliero'))g+=`<g${ghost('veliero')}>${G.ship(180,226)}</g>`;
+ g+=`<text x="180" y="30" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="24" fill="${INK}">Il campo dei naufraghi</text>`;
+ return `<svg viewBox="0 0 360 232" aria-label="Disegno del villaggio">${g}</svg>`;
+}
+function renderVillage(){
+ const h=home(),cap=shelter();
+ let x=`<section id="village">${villageSVG()}
+ <p class="note">${h.length} al campo · riparo per ${cap}${h.length>cap?` · <span class="ko">${h.length-cap} senza riparo</span>`:''} · si mangia 1 <span class="sep">🐟</span> a testa al giorno: ${h.length?`scorte per <b class="${S.res.cibo<h.length*2?'ko':''}">${Math.floor(S.res.cibo/h.length)} ${Math.floor(S.res.cibo/h.length)===1?'giorno':'giorni'}</b>`:''}.${S.proj?` Cantiere: <b>${BLD[S.proj.id].n}</b>.`:' Nessun cantiere aperto.'}</p>`;
+ x+=S.ppl.map(p=>`<div class="card p"><div class="f sep">${p.f}</div>
+  <div class="nm"><b>${p.n}</b><span class="hp" aria-label="salute ${p.hp} su 3">${hearts(p.hp)}</span></div>
+  <div class="small">Abile in: ${SK[p.sk].e} ${SK[p.sk].n}</div>
+  ${p.away?`<div class="away">In spedizione: torna tra ${p.away} ${p.away>1?'giorni':'giorno'}.</div>`:
+  `<div class="tasks">${Object.entries(TASK).map(([k,t])=>`<button data-p="${p.id}" data-t="${k}" class="${p.task===k?'on':''} ${p.sk===k?'sk':''}" aria-pressed="${p.task===k}"><span class="sep">${t.e}</span>${t.n}</button>`).join('')}</div>`}
+ </div>`).join('');
+ x+=`<p class="small">★ = compito in cui la persona è abile: rende di più. Con <b>Riposo</b> si recupera un cuore; chi è abile nelle <b>cure</b> riposando cura anche gli altri.</p></section>`;
+ return x;
+}
+
+// ================= costruzioni =================
+function renderBuild(){
+ let x=`<h2>Costruire</h2><p class="note">Un cantiere alla volta. I materiali si pagano all'apertura; poi chi è al <b>Cantiere</b> lo porta avanti ogni giorno.</p>`;
+ if(S.proj){const b=BLD[S.proj.id];x+=`<div class="card b"><div class="ic sep">${b.e}</div><div><b>${b.n}</b> <span class="small">in costruzione</span><div class="bar"><i style="width:${S.proj.w/b.w*100}%"></i></div><div class="small">${S.proj.w}/${b.w} giornate di lavoro · al cantiere oggi: ${home().filter(p=>p.task==='costruire').map(p=>p.n).join(', ')||'<span class="ko">nessuno</span>'}</div></div><span></span></div>`}
+ x+=Object.entries(BLD).map(([k,b])=>{
+  const n=B(k),full=n>=b.max,lock=b.req&&!B(b.req),ok=canPay(b.c);
+  const cost=Object.entries(b.c).map(([r,v])=>`<span class="${S.res[r]<v?'no':''}">${v} <span class="sep">${RES[r].e}</span></span>`).join(' · ');
+  let right=full?'<span class="small">✔ fatto</span>':S.proj?'':lock?'':`<button class="btn" data-b="${k}" ${ok?'':'disabled'}>Apri</button>`;
+  return `<div class="card b ${full?'done':''}"><div class="ic sep">${b.e}</div><div><b>${b.n}</b>${b.max>1?` <span class="small">${n}/${b.max}</span>`:''}<div class="small">${b.d}</div>
+   ${full?'':`<div class="cost">${cost} · ${b.w} giornate</div>`}${lock?`<div class="small ko">Prima serve: ${BLD[b.req].n}</div>`:''}</div>${right}</div>`}).join('');
+ return x;
+}
+
+// ================= mappa =================
+function mapSVG(){
+ let g=`<rect width="360" height="480" fill="url(#hatch)"/>`;
+ const r1=170,r2=215;
+ if(boatRange()>=2)g+=`<circle cx="${HOME.x}" cy="${HOME.y}" r="${r1}" fill="none" stroke="#8b2c1a" stroke-width="1" stroke-dasharray="2 6" opacity=".6"/>`;
+ if(boatRange()>=3)g+=`<circle cx="${HOME.x}" cy="${HOME.y}" r="${r2}" fill="none" stroke="#8b2c1a" stroke-width="1" stroke-dasharray="2 6" opacity=".6"/>`;
+ S.isl.filter(i=>i.seen).forEach(i=>{g+=`<path d="M${HOME.x} ${HOME.y} Q${(HOME.x+i.x)/2+ (i.y-HOME.y)*.15} ${(HOME.y+i.y)/2-(i.x-HOME.x)*.15} ${i.x} ${i.y}" fill="none" stroke="#8b2c1a" stroke-width="1.6" stroke-dasharray="5 5" opacity="${i.visits?.9:.45}"/>`});
+ // isola di casa
+ g+=`<g filter="url(#wc2)"><path d="${S.homePath}" fill="#7fa46a" opacity=".8"/></g><path d="${S.homePath}" fill="none" stroke="${INK}" stroke-width="2"/>${G.fire(HOME.x,HOME.y+6)}${G.hut(HOME.x-18,HOME.y+8,.7)}<text x="${HOME.x}" y="${HOME.y+40}" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="20" fill="${INK}">Il campo</text>`;
+ S.isl.forEach(i=>{
+  if(!i.seen){g+=`<g class="isl" data-i="${i.id}" opacity=".85"><g filter="url(#wc)"><ellipse cx="${i.x}" cy="${i.y}" rx="30" ry="18" fill="#b9b3a3"/><ellipse cx="${i.x-14}" cy="${i.y-8}" rx="16" ry="11" fill="#cfc9b8"/><ellipse cx="${i.x+16}" cy="${i.y-4}" rx="14" ry="10" fill="#c4bead"/></g><text x="${i.x}" y="${i.y+8}" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="26" fill="${INK}">?</text></g>`;return}
+  const t=ITYPE[i.t],glyph={foresta:G.tree(i.x,i.y+6,.75),scogliera:G.rock(i.x+2,i.y+6),laguna:G.wave(i.x,i.y+4),relitto:G.wreck(i.x,i.y+6),rovine:G.ruin(i.x+1,i.y+8),villaggio:G.hut(i.x,i.y+8,.75),vulcano:G.volcano(i.x,i.y+8)}[i.t];
+  const sel=S.sel===i.id;
+  g+=`<g class="isl" data-i="${i.id}"><g filter="url(#wc2)"><path d="${i.path}" fill="${t.col}" opacity=".75"/></g><path d="${i.path}" fill="none" stroke="${INK}" stroke-width="1.8"/>${glyph}
+   ${sel?`<circle cx="${i.x}" cy="${i.y}" r="32" fill="none" stroke="#8b2c1a" stroke-width="2.2"/>`:''}
+   <text x="${i.x}" y="${i.y+36}" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="17" fill="${INK}">${i.n}${i.visits?' ✓':''}</text>
+   <rect x="${i.x-30}" y="${i.y-30}" width="60" height="72" fill="transparent"/></g>`;
+ });
+ if(S.exp){const i=S.isl.find(z=>z.id===S.exp.isl),f=.5;g+=G.canoe(HOME.x+(i.x-HOME.x)*f,HOME.y+(i.y-HOME.y)*f+4,.8)}
+ // rosa dei venti
+ g+=`<g transform="translate(36 444)" stroke="${INK}" fill="none" stroke-width="1.3"><circle r="16"/><path d="M0 -22 L4 0 L0 22 L-4 0Z" fill="#8b2c1a" stroke="none"/><path d="M-22 0 L0 3 L22 0 L0 -3Z" fill="${INK}" stroke="none"/><text y="-25" text-anchor="middle" font-size="10" fill="${INK}" stroke="none" font-family="IM Fell English">N</text></g>`;
+ return `<svg viewBox="0 0 360 480" aria-label="Mappa dell'arcipelago">${g}</svg>`;
+}
+function islandPanel(){
+ const i=S.isl.find(z=>z.id===S.sel);
+ if(!i)return `<p class="note">Tocca un'isola per vederla da vicino e organizzare una spedizione.${boatCap()?'':' Prima però serve una <b>canoa</b>: la trovi in Costruire.'}</p>`;
+ if(!i.seen)return `<div class="card"><b class="hand" style="font-size:24px">Banchi di nebbia</b><p class="small">Non si vede niente. Esplora le isole vicine${B('vedetta')?'':' o costruisci una torre di vedetta'} per scoprire cosa c'è.</p></div>`;
+ const t=ITYPE[i.t],away=S.exp,range=boatRange();
+ let why='';
+ if(!boatCap())why='Serve una canoa (in Costruire).';
+ else if(i.d>range)why=`Troppo lontana per la ${B('scialuppa')?'scialuppa':'canoa'}: ${i.d} giorni di viaggio.${B('scialuppa')?'':' Con la scialuppa ci arrivi.'}`;
+ else if(away)why='La barca è già in spedizione.';
+ return `<div class="card"><b class="hand" style="font-size:26px">${i.n}</b>
+  <p class="small" style="margin:2px 0">${t.hint} · viaggio: ${i.d} ${i.d>1?'giorni':'giorno'} per tratta${i.visits?` · esplorata ${i.visits} ${i.visits>1?'volte':'volta'}`:' · mai esplorata'}${i.visits&&i.carta?' · <span class="ko">qualcosa di prezioso ti è sfuggito…</span>':''}</p>
+  ${why?`<p class="small ko">${why}</p>`:`<button class="btn go" id="plan" style="width:100%">⛵ Organizza la spedizione</button>`}</div>`;
+}
+function renderMap(){return `<section id="map"><h2>L'arcipelago</h2>${mapSVG()}<div id="isl">${islandPanel()}</div></section>`}
+
+// ================= diario =================
+function renderDiary(){
+ return `<h2>Diario di bordo</h2>`+S.log.slice().reverse().map(e=>`<div class="entry"><b>Giorno ${e.d}</b>${e.t.map(l=>`<p>${l}</p>`).join('')}</div>`).join('');
+}
+
+// ================= interfaccia =================
+let view='village';
+function renderTop(){
+ $('#res').innerHTML=Object.entries(RES).map(([k,r])=>`<span class="${S.res[k]?'':'z'}" title="${r.n}"><span class="sep">${r.e}</span>${S.res[k]}</span>`).join('');
+ $('#day').textContent=`Giorno ${S.day}`;
+}
+function render(){
+ renderTop();
+ const v=$('#view'),st=v.scrollTop;
+ v.innerHTML=view==='village'?renderVillage():view==='build'?renderBuild():view==='map'?renderMap():renderDiary();
+ v.scrollTop=st;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ $('#endDay').disabled=!!S.over;
+}
+function go(v){view=v;$('#view').scrollTop=0;render()}
+
+// ================= finestre =================
+let onClose=null;
+function modal(html,cb){$('#modal .box').innerHTML=html;$('#modal').classList.add('open');onClose=cb||null;$('#modal').scrollTop=0}
+function closeModal(){$('#modal').classList.remove('open');const f=onClose;onClose=null;render();f&&f()}
+
+// probabilità di successo di una scelta per un gruppo di persone
+function chance(o,group){if(o.p>=1)return 1;let c=o.p;const who=o.sk&&group.find(p=>p.sk===o.sk);if(who)c+=.25;c+=.04*(group.length-1);return Math.min(.95,c)}
+function optHtml(o,i,group){
+ const c=chance(o,group),who=o.sk&&group.find(p=>p.sk===o.sk);
+ const cost=o.cost?` (${Object.entries(o.cost).map(([k,v])=>`-${v} <span class="sep">${RES[k].e}</span>`).join(' ')})`:'';
+ const dis=o.cost&&!canPay(o.cost);
+ return `<button class="btn" data-o="${i}" ${dis?'disabled':''}><span>${o.l}${cost}</span><small>${c>=1?'sicuro':`${Math.round(c*100)}%`}${who?` · ${SK[o.sk].e} ${who.n}`:o.sk?` · ${SK[o.sk].e} aiuta`:''}</small></button>`;
+}
+
+// ================= fine giornata =================
+function endDay(){
+ if(S.over)return;
+ const L=[],h=home(),prod={cibo:0,legna:0,pietra:0};let work=0;const idle=[];
+ h.forEach(p=>{const sk=p.sk===p.task,weak=p.hp<=1?1:0;
+  if(p.task==='pesca')prod.cibo+=Math.max(1,3+(sk?2:0)+B('essiccatoio')-weak);
+  else if(p.task==='legna')prod.legna+=Math.max(1,3+(sk?2:0)+B('laboratorio')-weak);
+  else if(p.task==='pietra')prod.pietra+=Math.max(1,2+(sk?2:0)+B('laboratorio')-weak);
+  else if(p.task==='costruire'){if(S.proj)work+=1+(sk?1:0);else idle.push(p.n)}
+  else if(p.task==='riposo'){if(p.hp<3)p.hp++;if(p.sk==='cure')h.forEach(q=>{if(q!==p&&q.hp<3)q.hp++})}
+ });
+ if(B('orto'))prod.cibo+=3*B('orto');
+ Object.entries(prod).forEach(([k,v])=>S.res[k]+=v);
+ const pr=resTxt(prod);if(pr)L.push(`Raccolto: ${pr}.`);
+ if(idle.length)L.push(`${idle.join(', ')}: nessun cantiere aperto, giornata persa.`);
+ if(h.some(p=>p.task==='riposo'))L.push(`Hanno riposato: ${h.filter(p=>p.task==='riposo').map(p=>p.n).join(', ')}.`);
+ // cibo
+ const need=h.length;
+ if(S.res.cibo>=need){S.res.cibo-=need;L.push(`Mangiato: -${need} <span class="sep">🐟</span>.`)}
+ else{const miss=need-S.res.cibo;S.res.cibo=0;const hungry=shuffle(h.slice()).slice(0,miss);hungry.forEach(p=>p.hp--);L.push(`<span class="ko">Il cibo non basta: ${hungry.map(p=>p.n).join(', ')} ${miss>1?'restano':'resta'} a digiuno e si indebolisce.</span>`)}
+ // cantiere
+ let won=false;
+ if(S.proj){S.proj.w+=work;const b=BLD[S.proj.id];
+  if(S.proj.w>=b.w){S.b[S.proj.id]=B(S.proj.id)+1;L.push(`<span class="ok">${b.e} ${b.n} completata!</span>`);if(S.proj.id==='veliero')won=true;if(S.proj.id==='vedetta')revealFar();S.proj=null}
+  else if(work)L.push(`Cantiere ${b.n}: ${S.proj.w}/${b.w}.`);
+ }
+ // spedizione in corso
+ if(S.exp){S.exp.left--;S.ppl.forEach(p=>{if(p.away)p.away=Math.max(0,p.away-1)});
+  if(S.exp.left<=0){const e=S.exp,crew=S.ppl.filter(p=>e.crew.includes(p.id));
+   Object.entries(e.loot).forEach(([k,v])=>{if(RES[k])S.res[k]+=v});
+   const news=[];for(let i=0;i<(e.loot.surv||0);i++){const np=newPerson();S.ppl.push(np);news.push(np.n)}
+   crew.forEach(p=>p.away=0);
+   L.push(`<span class="ok">Sono di ritorno ${crew.map(p=>p.n).join(' e ')}${resTxt(e.loot)?`, con ${resTxt(e.loot)}`:''}.</span>`);
+   if(news.length)L.push(`<span class="ok">Con loro arriva ${news.join(', ')}: benvenuto al campo!</span>`);
+   if(e.loot.carta)L.push(`<span class="ok">Un nuovo frammento della carta nautica! (${S.res.carta}/3)</span>`);
+   S.exp=null;}
+ }
+ // salute
+ const dead=S.ppl.filter(p=>p.hp<=0);
+ dead.forEach(p=>L.push(`<span class="ko">${p.n} non ce l'ha fatta. Lo ricorderemo accanto al falò.</span>`));
+ S.ppl=S.ppl.filter(p=>p.hp>0);
+ const d=S.day;S.day++;
+ addLog(d,L);
+ save();
+ if(won)return victory();
+ if(!S.ppl.length){S.over=1;save();return modal(`<h3>Fine del viaggio</h3><p>Il campo è vuoto. Il mare si è ripreso l'isola.</p><p class="small">Sei sopravvissuto ${d} giorni.</p><div class="opts"><button class="btn go" id="restart">Ricomincia da capo</button></div>`)}
+ modal(`<div class="who">Diario di bordo</div><h3>Giorno ${d}</h3><ul>${L.map(l=>`<li>${l}</li>`).join('')}</ul><div class="opts"><button class="btn go" data-close>☀️ Inizia il giorno ${S.day}</button></div>`,()=>{if(Math.random()<.42&&S.day>2)villageEvent()});
+}
+function revealFar(){S.isl.forEach(i=>{if(Math.hypot(i.x-HOME.x,i.y-HOME.y)<230)i.seen=true})}
+function victory(){
+ S.over=1;save();
+ modal(`<h3>Si torna a casa!</h3><p>Il veliero scivola fuori dalla baia con il vento in poppa. Sulla spiaggia resta il falò, ancora acceso.</p><p>Giorni sull'isola: <b>${S.day-1}</b> · naufraghi a bordo: <b>${S.ppl.length}</b> · isole esplorate: <b>${S.isl.filter(i=>i.visits).length}/${S.isl.length}</b></p><div class="opts"><button class="btn go" id="restart">Un nuovo naufragio</button></div>`);
+}
+
+// ================= imprevisti al villaggio =================
+let cur=null; // imprevisto in corso
+function villageEvent(){
+ const h=home();if(!h.length)return;
+ let ev=pick(VEV);
+ if(ev.id==='storm'&&B('vedetta')){addLog(S.day,['La vedetta ha avvistato una tempesta in arrivo: ripari pronti in tempo, nessun danno.']);save();return toast('🗼 Tempesta evitata grazie alla vedetta')}
+ const v=pick(h);cur={ev,v,group:h,mode:'home'};
+ modal(`<div class="who">All'alba del giorno ${S.day}</div><h3>${ev.t}</h3><p>${ev.x.replace('{v}',v.n)}</p><div class="opts">${ev.o.map((o,i)=>optHtml(o,i,h)).join('')}</div>`);
+}
+
+// ================= spedizioni =================
+let plan=null;
+function openPlan(){
+ const i=S.isl.find(z=>z.id===S.sel);plan={i,crew:[]};
+ drawPlan();
+}
+function drawPlan(){
+ const {i,crew}=plan,away=i.d*2,food=crew.length*away,cap=boatCap();
+ const avail=home();
+ modal(`<div class="who">Spedizione</div><h3>${i.n}</h3><p class="small">${ITYPE[i.t].hint} Andata e ritorno: <b>${away} giorni</b>. Chi parte non lavora al campo.</p>
+  <p><b>Equipaggio</b> <span class="small">(fino a ${cap}, servono almeno 2 cuori)</span></p>
+  <div class="crew">${avail.map(p=>{const on=crew.includes(p.id),dis=p.hp<2||(!on&&crew.length>=cap);return `<button data-c="${p.id}" class="${on?'on':''}" ${dis?'disabled':''}><b class="hand" style="font-size:20px">${p.n}</b> <span class="hp">${hearts(p.hp)}</span><br><span class="small">${SK[p.sk].e} ${SK[p.sk].n}</span></button>`}).join('')}</div>
+  <p class="small">Provviste: <b>${food}</b> <span class="sep">🐟</span> (1 al giorno a testa) · ne hai ${S.res.cibo}. ${crew.some(id=>S.ppl.find(p=>p.id===id).sk==='esplorare')?'Con un esploratore le scelte rischiose riescono più spesso.':'Un esploratore 🧭 aiuta nelle scelte rischiose.'}</p>
+  <div class="opts"><button class="btn go" id="sail" ${crew.length&&S.res.cibo>=food?'':'disabled'}>⛵ Salpa</button><button class="btn" data-close>Annulla</button></div>`);
+}
+function sail(){
+ const {i,crew}=plan,away=i.d*2;S.res.cibo-=crew.length*away;
+ S.ppl.forEach(p=>{if(crew.includes(p.id))p.away=away});
+ S.exp={isl:i.id,crew,left:away,loot:{...ITYPE[i.t].loot}};
+ i.visits++;S.isl.forEach(z=>{if(Math.hypot(z.x-i.x,z.y-i.y)<140)z.seen=true});
+ const pool=EXP[i.t].slice();const evs=i.visits>1?[pick(pool),pick(EXP.gen)]:shuffle(pool).slice(0,2);
+ if(Math.random()<.4)evs.splice(1,0,pick(EXP.gen));
+ cur={mode:'exp',i,evs,k:0,log:[]};plan=null;save();
+ expCard();
+}
+function crewNow(){return S.ppl.filter(p=>S.exp&&S.exp.crew.includes(p.id))}
+function expCard(){
+ const {evs,k,i}=cur,ev=evs[k],grp=crewNow();
+ if(!ev||!grp.length)return expEnd();
+ cur.ev=ev;cur.group=grp;
+ modal(`<div class="who">${i.n} · tappa ${k+1} di ${evs.length}</div><h3>${ev.t}</h3><p>${ev.x}</p><div class="opts">${ev.o.map((o,n)=>optHtml(o,n,grp)).join('')}</div>`);
+}
+function expEnd(){
+ const {i}=cur,e=S.exp,grp=crewNow();cur=null;
+ const back=grp.length?`Rientro previsto tra <b>${e.left}</b> ${e.left>1?'giorni':'giorno'}: il bottino arriverà al campo con loro.`:'Nessuno farà ritorno da questa spedizione.';
+ if(!grp.length)S.exp=null;
+ save();
+ modal(`<div class="who">${i.n}</div><h3>Si riparte</h3><p>Bottino: ${resTxt(e.loot)||'nulla'}${e.loot.surv?` e ${e.loot.surv} ${e.loot.surv>1?'nuovi compagni':'nuovo compagno'}`:''}.</p><p>${back}</p><div class="opts"><button class="btn go" data-close>Torna al campo</button></div>`);
+}
+
+// effetti di una scelta
+function resolve(n){
+ const {ev,group,mode}=cur,o=ev.o[n];
+ if(o.cost){if(!canPay(o.cost))return;pay(o.cost)}
+ const okk=Math.random()<chance(o,group);const fx=okk?o.w:(o.f||{});let txt=(okk?o.wt:o.ft)||'';
+ const lines=[];
+ const victim=mode==='home'&&fx.target?cur.v:pick(group);
+ Object.entries(fx).forEach(([k,v])=>{
+  if(RES[k]){
+   if(k==='carta'&&mode==='exp'){if(cur.i.carta){cur.i.carta=0;S.exp.loot.carta=(S.exp.loot.carta||0)+1;lines.push('<span class="ok">+1 📜 frammento di carta nautica!</span>')}else{S.exp.loot.corda=(S.exp.loot.corda||0)+2;lines.push('Nessuna carta qui, ma +2 <span class="sep">🪢</span>')}return}
+   if(mode==='exp')S.exp.loot[k]=(S.exp.loot[k]||0)+v;else S.res[k]+=v;
+   lines.push(`+${v} <span class="sep">${RES[k].e}</span>`);
+  }
+  if(k==='hurt'){victim.hp-=v;lines.push(`<span class="ko">${victim.n}: -${v} ♥</span>`)}
+  if(k==='heal'){group.forEach(p=>p.hp=Math.min(3,p.hp+1));lines.push('<span class="ok">+1 ♥ a tutti</span>')}
+  if(k==='surv'){if(mode==='exp')S.exp.loot.surv=(S.exp.loot.surv||0)+1;else{const np=newPerson();S.ppl.push(np);lines.push(`<span class="ok">${np.n} si unisce al campo</span>`)}}
+  if(k==='lose'){const ks=fx.only?[fx.only]:['cibo','legna'];ks.forEach(r=>{const l=Math.ceil(S.res[r]*v);S.res[r]-=l;if(l)lines.push(`<span class="ko">-${l} <span class="sep">${RES[r].e}</span></span>`)})}
+  if(k==='storm'){const h=home(),out=Math.max(0,h.length-shelter());shuffle(h.slice()).slice(0,out).forEach(p=>{p.hp--;lines.push(`<span class="ko">${p.n}: -1 ♥ (senza riparo)</span>`)})}
+ });
+ txt=txt.replace('{v}',victim?victim.n:'');
+ // chi resta a zero cuori
+ const dead=S.ppl.filter(p=>p.hp<=0);
+ dead.forEach(p=>lines.push(`<span class="ko">${p.n} non ce l'ha fatta.</span>`));
+ if(dead.length){S.ppl=S.ppl.filter(p=>p.hp>0);if(S.exp)S.exp.crew=S.exp.crew.filter(id=>S.ppl.some(p=>p.id===id))}
+ if(mode==='home')addLog(S.day,[`All'alba. ${ev.t}: ${o.l.toLowerCase()}. ${txt}`]);
+ else cur.i&&addLog(S.day,[`Spedizione a ${cur.i.n}. ${ev.t}: ${o.l.toLowerCase()}. ${txt}`]);
+ save();
+ const next=mode==='exp'?'Avanti':'Va bene';
+ modal(`<div class="who">${okk?'Riuscito':'Non è andata bene'}</div><h3>${o.l}</h3><p>${txt}</p>${lines.length?`<p>${lines.join(' · ')}</p>`:''}<div class="opts"><button class="btn go" id="${mode==='exp'?'nextCard':'evDone'}">${next}</button></div>`);
+ if(mode==='exp')cur.k++;
+}
+
+// ================= input =================
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-i]');if(!t)return;
+ if(t.dataset.v)return go(t.dataset.v);
+ if(t.id==='endDay')return endDay();
+ if(t.hasAttribute('data-close'))return closeModal();
+ if(t.dataset.t){const p=S.ppl.find(q=>q.id===t.dataset.p);if(p){p.task=t.dataset.t;save();render()}return}
+ if(t.dataset.b){const b=BLD[t.dataset.b];if(S.proj||!canPay(b.c))return;pay(b.c);S.proj={id:t.dataset.b,w:0};addLog(S.day,[`Aperto il cantiere: ${b.n}.`]);save();render();toast(`Cantiere aperto: ${b.n}. Metti qualcuno al Cantiere!`);return}
+ if(t.dataset.i){S.sel=t.dataset.i;save();render();const p=$('#isl');p&&p.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(t.id==='plan')return openPlan();
+ if(t.dataset.c&&plan){const id=t.dataset.c,c=plan.crew;const k=c.indexOf(id);if(k>=0)c.splice(k,1);else if(c.length<boatCap())c.push(id);return drawPlan()}
+ if(t.id==='sail')return sail();
+ if(t.dataset.o&&cur)return resolve(+t.dataset.o);
+ if(t.id==='nextCard')return expCard();
+ if(t.id==='evDone'){cur=null;return closeModal()}
+ if(t.id==='restart'){S=fresh();save();view='village';closeModal();return intro()}
+});
+function intro(){
+ modal(`<div class="who">Diario di bordo · giorno 1</div><h3>Naufragati</h3><p>La tempesta ha spezzato la nave. Siete in cinque su un'isola sconosciuta, circondata da altre isole nella nebbia.</p>
+ <ul><li><b>Villaggio</b>: scegli il compito di ciascuno (pesca, legna, pietra, cantiere, riposo).</li><li><b>Costruire</b>: apri un cantiere, per prima cosa una canoa.</li><li><b>Mappa</b>: con la canoa parti in spedizione verso le isole.</li><li><b>Chiudi la giornata</b> per vedere cosa succede.</li></ul>
+ <p>Per tornare a casa servirà un veliero e una carta nautica, divisa in tre frammenti sparsi per l'arcipelago.</p><div class="opts"><button class="btn go" data-close>Al lavoro</button></div>`);
+}
+render();
+if(S.day===1&&S.log.length===1&&!S.seenIntro){S.seenIntro=1;save();intro()}
+}
+</script>
+</body>
+</html>

@@ -1,3 +1,8 @@
+# Giochi
+
+- 🍕 **Pizzeria Tycoon**: `index.html` (questa pagina)
+- 🏝️ **L'isola del naufragio**: cartella [`isola`](isola/README.md)
+
 # 🍕 Pizzeria Tycoon
 
 Gioco gestionale in stile cartoon pensato per il telefono. Tutto in un solo file: apri `index.html` nel browser.
