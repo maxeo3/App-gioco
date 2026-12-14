@@ -380,13 +380,13 @@ function renderVillage(){
 // ================= costruzioni =================
 function renderBuild(){
  let x=`<h2>Costruire</h2><p class="note">Un cantiere alla volta. I materiali si pagano all'apertura; poi chi è al <b>Cantiere</b> lo porta avanti ogni giorno.</p>`;
- if(S.proj){const b=BLD[S.proj.id];x+=`<div class="card b"><div class="ic sep">${b.e}</div><div><b>${b.n}</b> <span class="small">in costruzione</span><div class="bar"><i style="width:${S.proj.w/b.w*100}%"></i></div><div class="small">${S.proj.w}/${b.w} giornate di lavoro · al cantiere oggi: ${home().filter(p=>p.task==='costruire').map(p=>p.n).join(', ')||'<span class="ko">nessuno</span>'}</div></div><span></span></div>`}
+ if(S.proj){const b=BLD[S.proj.id];x+=`<div class="card b"><div class="ic sep">${b.e}</div><div><b>${b.n}</b> <span class="small">in costruzione</span><div class="bar"><i style="width:${S.proj.w/b.w*100}%"></i></div><div class="small">Lavoro fatto: <b>${S.proj.w}/${b.w}</b> 🔨 · ${(()=>{const c=home().filter(p=>p.task==='costruire'),r=c.reduce((a,p)=>a+1+(p.sk==='costruire'?1:0),0);return c.length?`al cantiere oggi: ${c.map(p=>p.n+(p.sk==='costruire'?' <b>+2</b>':' +1')).join(', ')} → pronto ${Math.ceil((b.w-S.proj.w)/r)<=1?'<b>domani</b>':`tra <b>${Math.ceil((b.w-S.proj.w)/r)} giorni</b>`}`:'<span class="ko">nessuno al cantiere</span>'})()}</div><div class="small">Ognuno aggiunge 1 🔨 al giorno; chi sa costruire 🔨 ne aggiunge 2.</div></div><span></span></div>`}
  x+=Object.entries(BLD).map(([k,b])=>{
   const n=B(k),full=n>=b.max,lock=b.req&&!B(b.req),ok=canPay(b.c);
   const cost=Object.entries(b.c).map(([r,v])=>`<span class="${S.res[r]<v?'no':''}">${v} <span class="sep">${RES[r].e}</span></span>`).join(' · ');
   let right=full?'<span class="small">✔ fatto</span>':S.proj?'':lock?'':`<button class="btn" data-b="${k}" ${ok?'':'disabled'}>Apri</button>`;
   return `<div class="card b ${full?'done':''}"><div class="ic sep">${b.e}</div><div><b>${b.n}</b>${b.max>1?` <span class="small">${n}/${b.max}</span>`:''}<div class="small">${b.d}</div>
-   ${full?'':`<div class="cost">${cost} · ${b.w} giornate</div>`}${lock?`<div class="small ko">Prima serve: ${BLD[b.req].n}</div>`:''}</div>${right}</div>`}).join('');
+   ${full?'':`<div class="cost">${cost} · ${b.w} 🔨 lavoro</div>`}${lock?`<div class="small ko">Prima serve: ${BLD[b.req].n}</div>`:''}</div>${right}</div>`}).join('');
  return x;
 }
 
@@ -494,7 +494,7 @@ function endDay(){
  let won=false;
  if(S.proj){S.proj.w+=work;const b=BLD[S.proj.id];
   if(S.proj.w>=b.w){S.b[S.proj.id]=B(S.proj.id)+1;L.push(`<span class="ok">${b.e} ${b.n} completata!</span>`);if(S.proj.id==='veliero')won=true;if(S.proj.id==='vedetta')revealFar();S.proj=null}
-  else if(work)L.push(`Cantiere ${b.n}: ${S.proj.w}/${b.w}.`);
+  else if(work)L.push(`Cantiere ${b.n}: +${work} 🔨, ora ${S.proj.w}/${b.w}.`);
  }
  // spedizione in corso
  if(S.exp){S.exp.left--;S.ppl.forEach(p=>{if(p.away)p.away=Math.max(0,p.away-1)});
