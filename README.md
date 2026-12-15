@@ -2,6 +2,7 @@
 
 - 🍕 **Pizzeria Tycoon**: `index.html` (questa pagina)
 - 🏝️ **L'isola del naufragio**: cartella [`isola`](isola/README.md)
+- 📞 **Squillo! Tycoon dei telefoni**: cartella [`telefoni`](telefoni/README.md)
 
 # 🍕 Pizzeria Tycoon
 

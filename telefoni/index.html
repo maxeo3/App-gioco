@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b2350">
+<title>Squillo! Tycoon dei telefoni</title>
+<meta name="claude:search" content="Squillo! è un gioco gestionale per telefono in stile cartoon: si fonda un'azienda di telefoni cellulari in un garage nel 2007 e la si fa crescere anno dopo anno. Si progettano modelli scegliendo schermo, processore, memoria, batteria, fotocamera, scocca e rete, si fissa il prezzo, si produce e si lancia sul mercato contro tre marche rivali. Si ricercano nuove tecnologie man mano che arrivano (touch, 4G, OLED, 5G, pieghevoli), si assumono ingegneri, designer e marketing, si affrontano mode del momento, crisi ed eventi a scelta, con recensioni, quote di mercato e trofei.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b2350;--ink2:#6b6390;--bg:#efeaff;--card:#fff;--pri:#7c3aed;--pri2:#ede6ff;--ok:#0f9f74;--ko:#e23b3b;--warn:#f59e0b;--y:#ffd84d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b2350;overflow:hidden}
+body{font:600 15px/1.35 Nunito,ui-rounded,system-ui,sans-serif;color:var(--ink)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3,.tt{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:800;line-height:1.1}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip;
+ background:var(--bg) radial-gradient(circle,#dcd2ff 1.5px,transparent 1.6px) 0 0/22px 22px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+
+/* HUD */
+#hud{background:var(--ink);color:#fff;padding:8px 10px 6px;display:flex;align-items:center;gap:8px}
+#money{font-family:"Baloo 2";font-weight:800;font-size:24px;line-height:1;flex:1;white-space:nowrap}
+#money.neg{color:#ff8a8a}
+#date{font-size:13px;text-align:right;line-height:1.1;white-space:nowrap}
+#date b{font-family:"Baloo 2";font-size:18px;display:block}
+#spd{display:flex;background:#463c78;border-radius:12px;padding:2px}
+#spd button{width:36px;height:34px;border-radius:10px;color:#cfc6ff;font-size:13px;letter-spacing:-2px}
+#spd button.on{background:var(--y);color:var(--ink)}
+#sub{display:flex;gap:6px;padding:6px 10px;background:#3a3166;color:#fff;font-size:13px;overflow:hidden}
+#sub span{background:#4b4180;border-radius:10px;padding:1px 8px;white-space:nowrap}
+#sub span.hot{background:#c2410c}
+
+main{flex:1;overflow-y:auto;padding:10px 10px 14px;position:relative}
+section{display:none}section.on{display:block}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:3px solid var(--ink)}
+nav button{padding:6px 0 7px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink2);position:relative;min-height:52px}
+nav button i{font-style:normal;font-size:22px;line-height:1.1}
+nav button.on{color:var(--pri);background:var(--pri2)}
+nav button .dot{position:absolute;top:5px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:var(--ko);border:2px solid #fff;display:none}
+nav button .dot.on{display:block}
+
+.card{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.btn{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:7px 12px;min-height:44px;font-weight:800}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.4;box-shadow:none;transform:none}
+.btn.go{background:var(--pri);color:#fff}
+.btn.y{background:var(--y)}
+.btn.big{width:100%;font-size:18px;min-height:52px;font-family:"Baloo 2"}
+.btn.sm{min-height:36px;padding:3px 10px;font-size:14px;border-radius:11px}
+.small{font-size:13px;color:var(--ink2)}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+.row{display:flex;gap:8px;align-items:center}
+.sp{flex:1}
+.bar{height:12px;border:2px solid var(--ink);border-radius:8px;background:#f1eefc;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--pri) 0 8px,#9b6bff 8px 16px);transition:width .3s}
+.pill{display:inline-block;border-radius:9px;padding:0 7px;font-size:12px;font-weight:800;background:var(--pri2);color:var(--pri)}
+.vote{font-family:"Baloo 2";font-weight:800;border-radius:12px;padding:0 8px;color:#fff;display:inline-block;min-width:44px;text-align:center}
+
+/* telefono sul mercato */
+.ph{display:grid;grid-template-columns:76px 1fr;gap:4px 10px}
+.ph>div:first-child{grid-row:span 3;align-self:start}
+.ph .nm{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ph .nm b{font-family:"Baloo 2";font-size:19px;line-height:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:13px}
+.stats b{font-weight:800}
+.acts{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
+.acts .btn{flex:1}
+
+/* progetta */
+#prevC{position:sticky;top:-10px;z-index:3;display:grid;grid-template-columns:92px 1fr;gap:4px 10px;align-items:center}
+#prevC .big{font-family:"Baloo 2";font-size:30px;line-height:1}
+.cr{display:grid;grid-template-columns:24px 78px 40px 1fr 40px;align-items:center;gap:4px;padding:3px 0;border-top:2px dashed #e3ddf7}
+.cr:first-of-type{border-top:0}
+.cr .ce{font-size:19px;text-align:center}
+.cr .cn{font-size:13px;color:var(--ink2)}
+.cr .tv{text-align:center;font-weight:800;line-height:1.1}
+.cr .tv small{display:block;font-size:11px;color:var(--ink2);font-weight:600}
+.cr .tv.new{color:var(--pri)}
+.st{height:40px;border:3px solid var(--ink);border-radius:12px;font-size:15px;background:var(--pri2)}
+.st:disabled{opacity:.25}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:3px solid var(--ink);border-radius:14px;padding:4px 10px;min-height:40px;background:#fff;font-size:13px;font-weight:800;line-height:1.1}
+.chip small{display:block;font-weight:600;color:var(--ink2);font-size:11px}
+.chip.on{background:var(--y)}
+.cols{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.col{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink)}
+.col.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pri)}
+input[type=text]{width:100%;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:800;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--pri);height:32px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}
+.seg span{text-align:center;border-radius:10px;padding:2px 0;font-size:12px;background:#f1eefc}
+.seg span.a3{background:#bbf7d0}.seg span.a2{background:#fef08a}.seg span.a1{background:#fde2e2}
+
+/* ricerca */
+.rr{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:2px dashed #e3ddf7}
+.rr:first-of-type{border-top:0}
+.rr .ce{font-size:22px;text-align:center}
+.rr .btn{min-width:96px}
+
+/* mercato */
+.chart{width:100%;display:block;margin-top:4px}
+.chart .grid{stroke:#e3ddf7;stroke-width:1.5}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:4px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px;border:2px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:4px 3px;text-align:left;border-top:2px dashed #e3ddf7}
+th{font-size:12px;color:var(--ink2);border:0}
+td.r,th.r{text-align:right}
+.bd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;border:2px solid var(--ink)}
+
+/* notizie e trofei */
+.ach{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ach button{aspect-ratio:1;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:24px;filter:grayscale(1);opacity:.35}
+.ach button.on{filter:none;opacity:1;background:#fff7cc}
+.nw{padding:6px 0;border-top:2px dashed #e3ddf7;font-size:14px}
+.nw:first-child{border-top:0}
+.nw small{color:var(--ink2);font-weight:800;margin-right:4px}
+
+/* modale */
+#modal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(30,20,70,.55)}
+#modal.on{display:flex}
+#modal .box{background:#fff;border:3px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:88%;overflow-y:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#modal h2{margin:0 0 8px;font-size:24px}
+#modal p{margin:6px 0}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rev{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-top:2px dashed #e3ddf7}
+.rev b{font-family:"Baloo 2";font-size:16px}
+.rev .q{grid-column:1/-1;font-size:13px}
+#toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);background:var(--y);border:3px solid var(--ink);border-radius:16px;padding:8px 14px;font-weight:800;z-index:30;opacity:0;visibility:hidden;transition:.25s;max-width:92%;text-align:center;box-shadow:0 4px 0 var(--ink)}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.hero{text-align:center}
+.hero svg{width:120px}
+@media (max-width:360px){#money{font-size:20px}#spd button{width:31px}.cr{grid-template-columns:22px 64px 36px 1fr 36px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="hud">
+  <div id="money">€0</div>
+  <div id="date"><b>gen 2007</b>sett. 1</div>
+  <div id="spd"><button data-spd="0">❚❚</button><button data-spd="1">▶</button><button data-spd="2">▶▶</button><button data-spd="3">▶▶▶</button></div>
+ </header>
+ <div id="sub"></div>
+ <main>
+  <section id="v-home" class="on"></section>
+  <section id="v-design"></section>
+  <section id="v-research"></section>
+  <section id="v-market"></section>
+  <section id="v-news"></section>
+ </main>
+ <nav>
+  <button data-v="home" class="on"><i>🏢</i>Azienda</button>
+  <button data-v="design"><i>✏️</i>Progetta</button>
+  <button data-v="research"><i>🔬</i>Ricerca<span class="dot" id="dotR"></span></button>
+  <button data-v="market"><i>📊</i>Mercato</button>
+  <button data-v="news"><i>📰</i>Notizie<span class="dot" id="dotN"></span></button>
+ </nav>
+</div>
+<div id="modal"><div class="box"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const KEY='squillo-tycoon-v1';
+const LAG=2.5;
+// componenti: [nome, anno, costo al pezzo]
+const CATS=[
+ {k:'schermo',n:'Schermo',e:'📱',g:'Schermo splendido',b:'Schermo da dimenticare',t:[['2.4" a tasti',2007,8],['3.5" touch',2008,18],['4" HD',2010,28],['5" Full HD',2013,40],['6" OLED',2016,60],['6.5" 120 Hz',2019,85],['6.8" LTPO',2022,110],['Pieghevole',2025,170],['Olografico',2031,250]]},
+ {k:'chip',n:'Processore',e:'⚙️',g:'Velocissimo',b:'Lento, si impunta',t:[['400 MHz',2007,6],['1 GHz',2009,14],['Dual core',2011,24],['Quad core',2013,35],['Octa core',2016,50],['7 nm',2019,70],['3 nm',2022,95],['Chip IA',2026,140],['Quantistico',2032,220]]},
+ {k:'memoria',n:'Memoria',e:'💾',g:'Spazio a volontà',b:'Memoria sempre piena',t:[['128 MB',2007,3],['4 GB',2008,8],['16 GB',2010,14],['64 GB',2013,22],['128 GB',2016,30],['256 GB',2019,42],['512 GB',2022,58],['1 TB',2025,80],['4 TB',2030,120]]},
+ {k:'batteria',n:'Batteria',e:'🔋',g:'Batteria infinita',b:'Non arriva a sera',t:[['900 mAh',2007,3],['1400 mAh',2008,6],['2000 mAh',2011,10],['3000 mAh',2014,14],['4000 mAh',2017,20],['5000 mAh',2020,28],['Silicio-carbonio',2024,40],['Stato solido',2028,60],['Grafene',2033,90]]},
+ {k:'camera',n:'Fotocamera',e:'📷',g:'Foto spettacolari',b:'Foto sgranate',t:[['2 MP',2007,4],['5 MP',2009,9],['8 MP',2011,15],['13 MP',2013,22],['Doppia 16 MP',2016,34],['Tripla 48 MP',2019,50],['200 MP zoom',2022,72],['Periscopio IA',2026,100],['Cinema 8K',2031,140]]},
+ {k:'scocca',n:'Scocca',e:'✨',g:'Bellissimo da tenere in mano',b:'Sembra un giocattolo',t:[['Plastica',2007,3],['Plastica lucida',2008,5],['Alluminio',2010,12],['Vetro',2013,18],['Vetro e acciaio',2016,26],['Ceramica',2019,36],['Titanio',2022,50],['Carbonio',2026,65],['Metallo liquido',2031,90]]},
+ {k:'rete',n:'Rete',e:'📶',g:'Rete all\'avanguardia',b:'Rete d\'altri tempi',t:[['2G',2007,2],['3G',2008,6],['4G',2012,12],['5G',2019,25],['6G',2029,45]]}
+];
+const EXT=[
+ {k:'stilo',n:'Penna stilo',e:'🖊️',y:2011,c:7,rp:50,v:.2},
+ {k:'impronta',n:'Impronta digitale',e:'👆',y:2013,c:6,rp:60,v:.3},
+ {k:'acqua',n:'Resiste all\'acqua',e:'💧',y:2014,c:5,rp:60,v:.25},
+ {k:'wireless',n:'Ricarica wireless',e:'⚡',y:2015,c:8,rp:80,v:.25},
+ {k:'volto',n:'Sblocco col volto',e:'🙂',y:2017,c:10,rp:100,v:.3},
+ {k:'satellite',n:'SOS satellitare',e:'🛰️',y:2023,c:15,rp:150,v:.3},
+ {k:'ia',n:'Assistente IA',e:'🤖',y:2024,c:12,rp:180,v:.4}
+];
+const SEG=[{n:'economica',a:.45,e:2.4,sh:.5},{n:'media',a:.8,e:1.6,sh:.33},{n:'top',a:1.25,e:1,sh:.17}];
+const OFF=[{n:'Garage',e:'🏚️',cap:3,c:0,u:0},{n:'Ufficio',e:'🏢',cap:8,c:150e3,u:2e3},{n:'Palazzina',e:'🏬',cap:20,c:2e6,u:10e3},{n:'Campus',e:'🌳',cap:50,c:20e6,u:40e3},{n:'Quartier generale',e:'🏙️',cap:120,c:120e6,u:120e3}];
+const FAC=[{n:'Produttore esterno',cap:5000,m:1,c:0,u:0},{n:'Linea propria',cap:20000,m:.92,c:300e3,u:3e3},{n:'Fabbrica',cap:100000,m:.85,c:5e6,u:15e3},{n:'Gigafactory',cap:500000,m:.78,c:50e6,u:60e3}];
+const STAFF=[{k:'ing',n:'Ingegneri',e:'🧑‍🔬',sal:900,d:'+1 🔬 punto ricerca a settimana ciascuno'},{k:'des',n:'Designer',e:'🎨',sal:1000,d:'voto più alto e sviluppo più rapido'},{k:'mkt',n:'Marketing',e:'📣',sal:800,d:'più notorietà e pubblicità più efficace'}];
+const MKT=[{n:'Nessuna',c:0,h:0},{n:'Social',c:15e3,h:.4},{n:'Pubblicità TV',c:120e3,h:1},{n:'Evento di lancio',c:800e3,h:1.8}];
+const RIV=[
+ {n:'Kumo',col:'#14b8a6',skill:.6,brand:1.1,segs:[1,2],nm:['','Kumo Kaze #','Kumo Sora #']},
+ {n:'Vertex',col:'#ef4444',skill:.4,brand:1,segs:[0,1,2],nm:['Vertex V# Lite','Vertex V#','Vertex V# Pro']},
+ {n:'Brio',col:'#f59e0b',skill:.1,brand:.85,segs:[0,1],nm:['Brio Go #','Brio Max #','']}
+];
+const PCOL='#7c3aed';
+const COLORS=['#1f2937','#f8fafc','#7c3aed','#ef4444','#10b981','#f59e0b','#3b82f6','#ec4899'];
+const OUT=['TecnoPiazza','Gadget Oggi','Il Chip'];
+const MONTHS=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const TRENDS=[
+ {id:'selfie',n:'Mania dei selfie',d:'la fotocamera conta molto di più nel voto',cat:'camera'},
+ {id:'giochi',n:'Tutti pazzi per i giochi',d:'il processore conta molto di più nel voto',cat:'chip'},
+ {id:'batteria',n:'Basta caricabatterie!',d:'la batteria conta molto di più nel voto',cat:'batteria'},
+ {id:'video',n:'L\'era dei video',d:'lo schermo conta molto di più nel voto',cat:'schermo'},
+ {id:'moda',n:'Il telefono è moda',d:'la scocca conta molto di più nel voto',cat:'scocca'},
+ {id:'crisi',n:'Crisi dei chip',d:'processori e memorie costano il 50% in più',crisi:1},
+ {id:'recessione',n:'Recessione',d:'si vendono il 25% di telefoni in meno',econ:.75},
+ {id:'boom',n:'Boom economico',d:'si vendono il 20% di telefoni in più',econ:1.2}
+];
+const ACH=[
+ ['primo','📱','Primo squillo','Lancia il tuo primo telefono',()=>S.launched>=1],
+ ['mille','📦','Mille in tasca','Vendi 1.000 telefoni',()=>S.sold>=1e3],
+ ['centok','🚚','Centomila','Vendi 100.000 telefoni',()=>S.sold>=1e5],
+ ['mln','🌍','Un milione!','Vendi 1 milione di telefoni',()=>S.sold>=1e6],
+ ['dieci','🚀','Dieci milioni','Vendi 10 milioni di telefoni',()=>S.sold>=1e7],
+ ['voto8','🏅','Promosso','Ottieni una media recensioni di almeno 8',()=>S.best>=8],
+ ['voto9','🏆','Capolavoro','Ottieni una media recensioni di almeno 9',()=>S.best>=9],
+ ['ricco','💰','Primo milione','Arriva a 1 milione in cassa',()=>S.money>=1e6],
+ ['paperone','🤑','Paperone','Arriva a 100 milioni in cassa',()=>S.money>=1e8],
+ ['quota','📊','Uno su dieci','Vendi il 10% dei telefoni del mercato in una settimana',()=>lastSh()[0]>=.1],
+ ['numero1','👑','Numero uno','Sii la marca più venduta per 4 settimane di fila',()=>S.topW>=4],
+ ['ufficio','🏢','Fuori dal garage','Trasferisciti in un ufficio',()=>S.off>=1],
+ ['campus','🌳','Campus','Costruisci il campus',()=>S.off>=3],
+ ['giga','🏭','Gigafactory','Costruisci la gigafactory',()=>S.fac>=3],
+ ['touch','👆','Tocca a te','Ricerca lo schermo touch',()=>S.own[0]>=1],
+ ['g5','📶','Velocità 5G','Ricerca il 5G',()=>S.own[6]>=3],
+ ['fold','🪗','Si piega, non si spezza','Ricerca lo schermo pieghevole',()=>S.own[0]>=7],
+ ['esaurito','🔥','Tutto esaurito','Fai andare esaurito un tuo modello',()=>S.soldOut],
+ ['collez','🗂️','Collezionista','Lancia 10 modelli',()=>S.launched>=10],
+ ['veterano','🎆','Veterano','Arriva al 2020',()=>yr(S.t)>=2020]
+];
+
+// ================= utilità =================
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const yr=t=>2007+t/52;
+const infl=t=>1+.04*Math.max(0,yr(t)-2007);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtN(a,d){return a.toFixed(d).replace('.',',')}
+function eur(v){const a=Math.abs(v),s=v<0?'-':'';
+ if(a>=1e9)return s+'€'+fmtN(a/1e9,a>=1e10?0:1)+' mld';if(a>=1e6)return s+'€'+fmtN(a/1e6,a>=1e7?0:1)+' mln';
+ if(a>=1e4)return s+'€'+Math.round(a/1e3)+'k';return s+'€'+Math.round(a).toLocaleString('it-IT')}
+function num(a){if(a>=1e6)return fmtN(a/1e6,a>=1e7?0:1)+' mln';if(a>=1e4)return Math.round(a/1e3)+'k';if(a>=1e3)return fmtN(a/1e3,1)+'k';return String(Math.round(a))}
+function dateStr(t){return MONTHS[Math.floor((t%52)/52*12)]+' '+(2007+Math.floor(t/52))}
+function voteCol(v){return v>=8?'#0f9f74':v>=6.5?'#65a30d':v>=5?'#d97706':'#e23b3b'}
+function vote(v){return `<span class="vote" style="background:${voteCol(v)}">${fmtN(v,1)}</span>`}
+
+// ================= modello di mercato =================
+function E(ci,y){const t=CATS[ci].t,Y=y-LAG;if(Y<t[0][1])return 0;
+ for(let i=0;i<t.length-1;i++)if(Y<t[i+1][1])return i+(Y-t[i][1])/(t[i+1][1]-t[i][1]);
+ return t.length-1+(Y-t[t.length-1][1])/3}
+function trend(){return S.trend?TRENDS.find(x=>x.id===S.trend.id):null}
+function budget(s,t){const y=Math.max(0,yr(t)-2007);return [110,300+10*y,600+30*y][s]}
+function mktSize(t){const y=Math.max(0,yr(t)-2007);return 6000*(1+.22*Math.min(y,23)+.05*Math.max(0,y-23))*((trend()||{}).econ||1)}
+function extVal(k,y){const x=EXT.find(e=>e.k===k);return x.v*Math.max(.15,1-(y-x.y)/8)}
+function rating(sp,t){const y=yr(t),tr=trend();let s=0,sw=0;
+ CATS.forEach((c,i)=>{const w=tr&&tr.cat===c.k?2.5:1;s+=w*clamp(sp.tiers[i]-E(i,y),-3,2);sw+=w});
+ let ex=0;(sp.ext||[]).forEach(k=>ex+=extVal(k,y));
+ return clamp(6+1.8*s/sw+Math.min(.8,ex)+(sp.des||0),1,10)}
+function rivRating(p,t){return clamp(6.3+1.8*(p.q-.37*(yr(t)-yr(p.t0))),1,10)}
+function rivPrice(p,t){return Math.round(p.p0*Math.max(.6,1-.006*(t-p.t0)))}
+const CB=[25,20,8,7,12,7,6];
+function partCost(i,ti,t=S.t){const tr=CATS[i].t[ti];let v=CB[i]*Math.pow(1.25,ti)*Math.max(.3,1-.09*Math.max(0,yr(t)-tr[1]));
+ if((trend()||{}).crisi&&(CATS[i].k==='chip'||CATS[i].k==='memoria'))v*=1.5;return v}
+function unitCost(sp,t=S.t){let c=15;CATS.forEach((_,i)=>c+=partCost(i,sp.tiers[i],t));(sp.ext||[]).forEach(k=>c+=EXT.find(e=>e.k===k).c);return Math.round(c*FAC[S.fac].m)}
+function attr(r,price,s,bf,hy,age,t){const P=SEG[s];return Math.exp(P.a*(r-6))*Math.min(3,Math.pow(budget(s,t)/price,P.e))*bf*(1+hy)*(1+.6*Math.exp(-age/6))}
+function fairPrice(r,t){const b=[budget(0,t),budget(1,t),budget(2,t)];
+ if(r<=5)return b[0];if(r<=7)return b[0]+(b[1]-b[0])*(r-5)/2;if(r<=8.5)return b[1]+(b[2]-b[1])*(r-7)/1.5;return b[2]*(1+.3*(r-8.5)/1.5)}
+function marketList(t,extra){const L=[];
+ S.ph.filter(p=>p.on&&p.stock>0).forEach(p=>L.push({w:0,r:rating(p,t),price:p.price,bf:.25+S.brand,hy:S.hype,age:t-p.t0,ref:p}));
+ S.rph.forEach(p=>L.push({w:p.b,r:rivRating(p,t),price:rivPrice(p,t),bf:.25+S.rv[p.b-1].brand,hy:0,age:t-p.t0,ref:p}));
+ if(extra)L.push(extra);
+ const M=mktSize(t);L.forEach(x=>{x.d=0;x.ds=[0,0,0]});
+ SEG.forEach((P,s)=>{let sum=.6;L.forEach(x=>{x.a=attr(x.r,x.price,s,x.bf,x.hy,x.age,t);sum+=x.a});L.forEach(x=>{const d=M*P.sh*x.a/sum;x.d+=d;x.ds[s]=d})});
+ return L}
+function estimate(sp,hype){const x={w:0,r:rating(sp,S.t),price:sp.price,bf:.25+S.brand,hy:hype,age:0};marketList(S.t,x);return x}
+function rpCost(i){return Math.round(40*Math.pow(2.1,i-1)/5)*5}
+function devWeeks(sp){const avg=sp.tiers.reduce((a,b)=>a+b,0)/sp.tiers.length;return Math.max(3,4+Math.round(avg*1.2)+sp.ext.length-Math.floor(S.staff.des/2))}
+function devCost(sp){return Math.round((6000*sp.tiers.reduce((a,b)=>a+Math.pow(1.55,b),0)+8000*sp.ext.length)*infl(S.t))}
+function desBonus(){return Math.min(.6,.1*S.staff.des)}
+function staffN(){return S.staff.ing+S.staff.des+S.staff.mkt}
+function salaries(){return STAFF.reduce((a,s)=>a+S.staff[s.k]*s.sal,0)*infl(S.t)}
+function brandTarget(sh){const rv=S.ph.slice(0,3).map(p=>p.avg);const q=rv.length?rv.reduce((a,b)=>a+b,0)/rv.length:6;return .15+4*sh+Math.min(.6,.04*S.staff.mkt)+.25*Math.max(0,q-6.5)}
+function upkeep(){return (OFF[S.off].u+FAC[S.fac].u)*infl(S.t)}
+function lastSh(){const h=S.hist[S.hist.length-1];return h?h.s:[0,0,0,0]}
+function critique(sp,t){const y=yr(t),pros=[],cons=[];
+ CATS.map((c,i)=>({c,q:sp.tiers[i]-E(i,y)})).sort((a,b)=>b.q-a.q).forEach(x=>{if(x.q>=.5)pros.push(x.c.g);if(x.q<=-.6)cons.unshift(x.c.b)});
+ const r=rating(sp,t),f=fairPrice(r,t);
+ if(sp.price>f*1.35)cons.unshift('Costa troppo per quello che offre');else if(sp.price<f*.75)pros.unshift('Prezzo imbattibile');
+ (sp.ext||[]).forEach(k=>{const x=EXT.find(e=>e.k===k);if(y-x.y<4)pros.push(x.n+': che novità!')});
+ if(sp.des>=.3)pros.push('Design curatissimo');
+ return {pros,cons,r,f}}
+
+// ================= stato =================
+let S;
+function fresh(co){return {co:co||'Squillo',t:0,money:150e3,brand:.05,hype:0,rp:0,spd:1,own:CATS.map(()=>0),ownExt:[],staff:{ing:1,des:0,mkt:0},off:0,fac:0,
+ ph:[],dev:null,ready:null,dr:null,rv:RIV.map(r=>({brand:r.brand,skill:r.skill,next:[0,0,0],cnt:[0,0,0]})),rph:[],hist:[],news:[],ach:{},sold:0,launched:0,
+ trend:null,nextEv:16,debt:0,topW:0,wk:{rev:0,sal:0},sconto:0,over:0,best:0,soldOut:0,seenN:0,started:0}}
+function initRivals(){S.rv.forEach((r,i)=>RIV[i].segs.forEach(s=>{r.cnt[s]=2+rnd(4);launchRival(i,s,-rnd(30),true);r.next[s]=8+rnd(36)}))}
+function launchRival(i,s,t,quiet){const R=RIV[i],r=S.rv[i];r.cnt[s]++;
+ const q=r.skill+[-.9,0,.5][s]+(Math.random()-.5)*.5,name=R.nm[s].replace('#',r.cnt[s]);
+ const p0=Math.round(budget(s,t)*(.85+Math.random()*.25)/10)*10-1;
+ const p={b:i+1,n:name,s,q,t0:t,p0};S.rph.push(p);
+ const mine=S.rph.filter(x=>x.b===i+1&&x.s===s);if(mine.length>2)S.rph.splice(S.rph.indexOf(mine[0]),1);
+ if(!quiet)news(`<b style="color:${R.col}">${R.n}</b> lancia il <b>${name}</b>: voto ${fmtN(rivRating(p,t),1)}, ${eur(p0)}.`)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rv)return s}catch(e){}return null}
+function news(txt,cls){S.news.unshift({t:S.t,txt,cls:cls||''});if(S.news.length>80)S.news.length=80}
+
+// ================= settimana =================
+function week(){
+ const t=++S.t,y=yr(t);
+ if(t%52===0)yearNews();
+ if(S.trend&&--S.trend.w<=0){news(`Finita la moda: <b>${trend().n}</b>.`);S.trend=null}
+ S.rv.forEach((r,i)=>{RIV[i].segs.forEach(s=>{if(t>=r.next[s]){launchRival(i,s,t);r.next[s]=t+30+rnd(24)}});if(t%52===0&&y>2012)r.skill+=.01});
+ const L=marketList(t);const units=[0,0,0,0];let rev=0;
+ S.ph.forEach(p=>p.last=0);
+ L.forEach(x=>{if(x.w===0){const p=x.ref;p.acc=(p.acc||0)+x.d;let n=Math.floor(p.acc);p.acc-=n;
+   if(n>=p.stock){n=p.stock;p.acc=0}
+   p.stock-=n;p.sold+=n;p.rev+=n*p.price;p.last=n;rev+=n*p.price;S.sold+=n;units[0]+=n;
+   if(p.stock===0&&n>0){S.soldOut=1;news(`🔥 <b>${esc(p.n)}</b> è esaurito! Produci altri pezzi.`,'hot');toast(`🔥 ${p.n} esaurito!`)}}
+  else units[x.w]+=x.d});
+ const sal=salaries(),up=upkeep();S.money+=rev-sal-up;S.wk={rev,sal,up};
+ S.rp+=S.staff.ing*(1+.1*S.off);
+ S.hype=S.hype*.93+.004*S.staff.mkt;
+ const tot=units.reduce((a,b)=>a+b,0)||1,sh=units.map(u=>u/tot);
+ S.brand=clamp(S.brand+(brandTarget(sh[0])-S.brand)*.012,0,2);
+ S.rv.forEach((r,i)=>r.brand=Math.min(1.4,r.brand+(.55+1.5*sh[i+1]-r.brand)*.01));
+ S.topW=sh[0]>Math.max(sh[1],sh[2],sh[3])&&units[0]>0?S.topW+1:0;
+ S.hist.push({s:sh.map(v=>+v.toFixed(4)),m:Math.round(S.money),u:units.map(Math.round)});if(S.hist.length>156)S.hist.shift();
+ if(S.dev&&++S.dev.w>=S.dev.need)devDone();
+ if(S.money<0){S.debt++;if(S.debt===1)toast('⚠️ Sei in rosso! Hai 12 settimane per rimediare.');if(S.debt>12)return gameOver()}else S.debt=0;
+ if(t>=S.nextEv&&!S.ready)randomEvent();
+ checkAch();
+ if(t%2===0)save();
+ render(true);
+}
+function yearNews(){const Y=2007+S.t/52,L=[];
+ CATS.forEach(c=>c.t.forEach(x=>{if(x[1]===Y)L.push(x[0])}));EXT.forEach(x=>{if(x.y===Y)L.push(x.n)});
+ news(`🎉 <b>Buon ${Y}!</b>`+(L.length?` Nuove tecnologie da ricercare: ${L.join(', ')}.`:''),'hot');
+ if(L.length)toast(`🎉 ${Y}: nuove tecnologie da ricercare!`)}
+
+// ================= progetto e lancio =================
+function newDraft(){const d={n:`${S.co} ${S.launched+(S.dev?2:1)}`,col:S.dr?S.dr.col:'#1f2937',tiers:S.own.slice(),ext:S.ownExt.slice(),price:0,m:0};
+ d.des=desBonus();d.price=Math.round(fairPrice(rating(d,S.t),S.t)/10)*10-1;return d}
+function startDev(){const d=S.dr,c=devCost(d)+MKT[d.m].c*infl(S.t);if(S.money<c||S.dev)return;
+ S.money-=c;d.des=desBonus();S.dev={...d,tiers:d.tiers.slice(),ext:d.ext.slice(),w:0,need:devWeeks(d),dc:devCost(d)};S.dr=null;
+ news(`✏️ Inizia lo sviluppo del <b>${esc(S.dev.n)}</b>.`);save();show('home');toast('Sviluppo avviato!')}
+function devDone(){const d=S.dev;S.dev=null;const c=critique(d,S.t);
+ d.revs=OUT.map((o,i)=>{const v=clamp(c.r+(Math.random()-.5)*.9+(d.price<c.f*.75?.3:d.price>c.f*1.35?-.6:0),1,10);
+  const good=c.pros.length?c.pros[i%c.pros.length]:null,bad=c.cons.length?c.cons[i%c.cons.length]:null;
+  return {o,v:Math.round(v*10)/10,g:good,b:bad}});
+ d.avg=Math.round(d.revs.reduce((a,r)=>a+r.v,0)/3*10)/10;
+ S.ready=d;save();launchModal()}
+function launchModal(){const d=S.ready;if(!d)return;
+ const e=estimate(d,S.hype+MKT[d.m].h*(1+.1*S.staff.mkt));
+ openModal(`<h2>📦 ${esc(d.n)} è pronto!</h2>
+ <div class="row"><div style="width:84px">${phoneSVG(d)}</div><div class="sp"><div class="small">Media delle recensioni</div><div style="font-size:30px">${vote(d.avg)}</div></div></div>
+ ${d.revs.map(r=>`<div class="rev"><b>${r.o}</b>${vote(r.v)}<div class="q">${r.g?`👍 ${r.g}`:''}${r.g&&r.b?' · ':''}${r.b?`👎 ${r.b}`:''}${!r.g&&!r.b?'Un telefono nella media, senza infamia e senza lode.':''}</div></div>`).join('')}
+ ${prodPicker(d,e.d,true)}`)}
+function prodPicker(sp,weekly,launch){const cost=Math.round(unitCost(sp)*(S.sconto?.7:1)),cap=FAC[S.fac].cap,aff=Math.floor(Math.max(0,S.money)/cost),max=Math.min(cap,aff);
+ const step=max>20000?1000:max>2000?100:10,sug=clamp(Math.round(weekly*10/step)*step,Math.min(step,max),max);
+ PP={cost,launch};
+ return `<div class="card" style="margin-top:10px"><h3>Quanti ne produci? <span id="ppv">${num(sug)}</span></h3>
+ ${max<step?`<p class="ko">Non hai abbastanza soldi per produrne: ogni pezzo costa ${eur(cost)}.</p>`:`<input type="range" id="pp" min="0" max="${max}" step="${step}" value="${sug}">`}
+ <div class="small">Costo a pezzo <b>${eur(cost)}</b>${S.sconto?' (−30% dal fornitore)':''} · vendite stimate <b>~${num(weekly)}/sett.</b> · massimo per ordine ${num(cap)} (${FAC[S.fac].n})</div>
+ <div class="small">Spesa: <b id="ppc">${eur(sug*cost)}</b></div></div>
+ <div class="opts">${launch?`<button class="btn go big" data-act="launch">🚀 Produci e lancia</button>`:`<button class="btn go big" data-act="restock" data-id="${sp.id}">🏭 Produci</button><button class="btn" data-act="close">Annulla</button>`}</div>`}
+function launch(qty){const d=S.ready;if(!d)return;const cost=PP.cost;qty=Math.min(qty,Math.floor(Math.max(0,S.money)/cost));
+ const p={id:Date.now()%1e9+rnd(1000),n:d.n,col:d.col,tiers:d.tiers,ext:d.ext,des:d.des,price:d.price,t0:S.t,stock:qty,sold:0,rev:0,spent:qty*cost+d.dc,on:1,avg:d.avg,last:0};
+ S.money-=qty*cost;useSconto();S.ph.unshift(p);S.ready=null;S.launched++;
+ S.hype+=MKT[d.m].h*(1+.1*S.staff.mkt);S.brand=Math.max(0,S.brand+(d.avg-6)*.04);S.best=Math.max(S.best,d.avg);
+ news(`🚀 Lanciato il <b>${esc(p.n)}</b>: media recensioni ${fmtN(d.avg,1)}, ${eur(p.price)}.`,'hot');
+ S.dr=null;closeModal();checkAch();save();show('home')}
+function restock(id,qty){const p=S.ph.find(x=>x.id===id);if(!p||!qty)return closeModal();const cost=PP.cost;qty=Math.min(qty,Math.floor(Math.max(0,S.money)/cost));
+ S.money-=qty*cost;p.stock+=qty;p.spent+=qty*cost;useSconto();closeModal();render();toast(`🏭 ${num(qty)} ${p.n} prodotti`)}
+function useSconto(){if(!S.sconto)return;S.sconto=0;if(Math.random()<.3){S.brand=Math.max(0,S.brand-.12);news('📦 I componenti scontati erano scadenti: un po\' di resi e di reputazione persa.','ko')}}
+function priceModal(id){const p=S.ph.find(x=>x.id===id);if(!p)return;PR={id,price:p.price};
+ openModal(`<h2>🏷️ Prezzo del ${esc(p.n)}</h2><p class="small">Abbassare il prezzo rilancia le vendite di un modello che invecchia.</p>
+ <div class="card"><h3>Prezzo <span id="prv">${eur(p.price)}</span></h3><input type="range" id="pr" min="29" max="${maxPrice()}" step="10" value="${p.price}">
+ <div class="small" id="pre"></div></div><div class="opts"><button class="btn go big" data-act="setprice">Conferma</button><button class="btn" data-act="close">Annulla</button></div>`);updPrice()}
+function updPrice(){const p=S.ph.find(x=>x.id===PR.id);const e=estimate({...p,price:PR.price},S.hype);const c=unitCost(p);
+ $('#prv').textContent=eur(PR.price);$('#pre').innerHTML=`Vendite stimate <b>~${num(e.d)}/sett.</b> · guadagno a pezzo <b class="${PR.price-c<0?'ko':''}">${eur(PR.price-c)}</b> (costo di produzione oggi ${eur(c)})`}
+function maxPrice(){return Math.round(Math.max(1999,budget(2,S.t)*2.5)/10)*10-1}
+function retire(id){const p=S.ph.find(x=>x.id===id);if(!p)return;const back=Math.round(p.stock*unitCost(p)*.3);
+ ask('📦 Ritirare '+esc(p.n)+'?',p.stock?`Le ${num(p.stock)} scorte rimaste vengono svendute per ${eur(back)}.`:'Il modello esce dal listino.',[['Ritira',()=>{S.money+=back;p.rev+=back;p.stock=0;p.on=0;return null}],['Annulla',()=>null]])}
+
+// ================= ricerca, squadra, sedi =================
+function research(i){const n=S.own[i]+1,tr=CATS[i].t[n];if(!tr||yr(S.t)<tr[1]||S.rp<rpCost(n))return;S.rp-=rpCost(n);S.own[i]=n;
+ if(S.dr&&S.dr.tiers[i]===n-1)S.dr.tiers[i]=n;news(`🔬 Ricerca completata: <b>${tr[0]}</b>.`);toast(`🔬 ${tr[0]} pronto per i tuoi telefoni!`);checkAch();save();render()}
+function researchExt(k){const x=EXT.find(e=>e.k===k);if(S.ownExt.includes(k)||yr(S.t)<x.y||S.rp<x.rp)return;S.rp-=x.rp;S.ownExt.push(k);
+ if(S.dr&&!S.dr.ext.includes(k))S.dr.ext.push(k);news(`🔬 Ricerca completata: <b>${x.n}</b>.`);toast(`🔬 ${x.n} pronto!`);save();render()}
+function hire(k,d){if(d>0&&staffN()>=OFF[S.off].cap){toast(`Non c'è più posto: serve una sede più grande.`);return}
+ if(d<0&&S.staff[k]<=0)return;S.staff[k]+=d;if(S.dr)S.dr.des=desBonus();save();render()}
+function upOff(){const o=OFF[S.off+1];if(!o||S.money<o.c*infl(S.t))return;S.money-=o.c*infl(S.t);S.off++;news(`${o.e} Ci trasferiamo: <b>${o.n}</b>!`,'hot');toast(`${o.e} Benvenuti nel nuovo ${o.n}!`);checkAch();save();render()}
+function upFac(){const f=FAC[S.fac+1];if(!f||S.money<f.c*infl(S.t))return;S.money-=f.c*infl(S.t);S.fac++;news(`🏭 Inaugurata: <b>${f.n}</b>.`,'hot');toast(`🏭 ${f.n} pronta!`);checkAch();save();render()}
+
+// ================= eventi =================
+const EV=[
+ {ok:()=>S.ph.some(p=>p.on&&p.stock>0),run(){const c=Math.round(20e3*infl(S.t)*(1+S.brand));
+  ask('📸 Un influencer',`Una star dei social vuole provare il tuo telefono in diretta. Chiede ${eur(c)}.`,[[`Paga ${eur(c)}`,()=>{S.money-=c;if(Math.random()<.7){S.hype+=.8;return 'Video virale! Tutti parlano di te: il clamore vola.'}S.brand=Math.max(0,S.brand-.05);return 'Lo stronca in diretta. Un po\' di reputazione persa.'}],['No grazie',()=>'Lasci perdere.']])}},
+ {ok:()=>S.ph.some(p=>p.on&&p.sold>500),run(){const p=pick(S.ph.filter(p=>p.on&&p.sold>500)),c=Math.round(p.sold*.08*unitCost(p));
+  ask('🔥 Telefoni bollenti',`Alcuni ${esc(p.n)} si surriscaldano. Richiamarli e rimborsare i clienti costa ${eur(c)}.`,[['Richiama',()=>{S.money-=c;S.brand+=.03;return 'I clienti apprezzano la serietà.'}],['Fai finta di niente',()=>{if(Math.random()<.6){S.brand=Math.max(0,S.brand*.8-.05);return 'Lo scandalo finisce sui giornali: reputazione in picchiata.'}return 'Per fortuna nessuno ci fa caso.'}]])}},
+ {ok:()=>true,run(){const c=Math.round(30e3*infl(S.t)*(1+S.off)),rp=Math.round(25+S.staff.ing*5);
+  ask('💡 Consulente geniale',`Un ex ingegnere di ${pick(RIV).n} offre una consulenza per ${eur(c)}.`,[['Accetta',()=>{S.money-=c;S.rp+=rp;return `+${rp} 🔬 punti ricerca.`}],['Rifiuta',()=>'Sarà per un\'altra volta.']])}},
+ {ok:()=>S.launched>0,run(){const c=Math.round(40e3*infl(S.t)*(1+S.off));
+  ask('🎪 Fiera della tecnologia',`Uno stand alla grande fiera costa ${eur(c)}.`,[['Partecipa',()=>{S.money-=c;S.hype+=.4;S.brand+=.06;return 'Folla allo stand: più notorietà e più clamore.'}],['Salta',()=>'Sarà per la prossima.']])}},
+ {ok:()=>!S.sconto,run(){ask('📦 Offerta del fornitore','Un fornitore poco noto offre componenti a prezzo stracciato per la tua prossima produzione: −30%. Ma chi lo sa se sono buoni…',[['Accetta',()=>{S.sconto=1;return 'La prossima produzione costerà il 30% in meno.'}],['Rifiuta',()=>'Meglio non rischiare.']])}},
+ {ok:()=>S.staff.ing>=3,run(){const c=Math.round(S.staff.ing*1500*infl(S.t)),r=pick(RIV).n;
+  ask('🕵️ Cacciatori di teste',`${r} vuole portarti via 2 ingegneri. Per trattenerli servono ${eur(c)}.`,[['Rilancia',()=>{S.money-=c;return 'Restano con te.'}],['Lasciali andare',()=>{S.staff.ing-=2;return `Due ingegneri passano a ${r}.`}]])}}
+];
+function randomEvent(){S.nextEv=S.t+10+rnd(12);
+ if(!S.trend&&Math.random()<.45){const tr=pick(TRENDS);S.trend={id:tr.id,w:20+rnd(16)};news(`📈 Nuova moda: <b>${tr.n}</b>, ${tr.d}.`,'hot');toast(`📈 Nuova moda: ${tr.n}`);return}
+ if(Math.random()<.15){const i=rnd(3);S.rv[i].brand=Math.max(.3,S.rv[i].brand-.25);news(`😱 Scandalo per <b style="color:${RIV[i].col}">${RIV[i].n}</b>: la gente si fida di meno.`);return}
+ const ev=EV.filter(e=>e.ok());if(ev.length)pick(ev).run()}
+function ask(title,txt,opts){ASK=opts;openModal(`<h2>${title}</h2><p>${txt}</p><div class="opts">${opts.map((o,i)=>`<button class="btn ${i?'':'go'} big" data-ask="${i}">${o[0]}</button>`).join('')}</div>`)}
+
+// ================= trofei e fine =================
+function checkAch(){ACH.forEach(a=>{if(!S.ach[a[0]]&&a[4]()){S.ach[a[0]]=S.t;news(`🏆 Trofeo: <b>${a[2]}</b>. ${a[3]}.`,'hot');toast(`🏆 ${a[2]}!`)}})}
+function gameOver(){S.over=1;save();openModal(`<h2>💸 Fallimento</h2><p>Dopo tre mesi in rosso, le banche chiudono i rubinetti. ${esc(S.co)} chiude a ${dateStr(S.t)}.</p>
+ <p>Telefoni venduti: <b>${num(S.sold)}</b> · modelli lanciati: <b>${S.launched}</b> · trofei: <b>${Object.keys(S.ach).length}/${ACH.length}</b></p>
+ <div class="opts"><button class="btn go big" data-act="restart">Ricomincia</button></div>`,true)}
+
+// ================= disegni =================
+function shade(c,f){const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);return `rgb(${clamp(r,0,255)},${clamp(g,0,255)},${clamp(b,0,255)})`}
+function phoneSVG(sp){const st=sp.tiers[0],ct=sp.tiers[4],col=sp.col||'#1f2937',ink='#2b2350',id='g'+rnd(1e6);
+ const h=80+Math.min(st,6)*3,bw=42,fx=st===7?44:50,fw=st===7?66:46,y0=110-h-4;
+ const nl=[1,1,1,1,2,3,3,4,4][ct];const mod=nl===1?14:22;
+ let lens='';const pos=[[0,0],[1,0],[0,1],[1,1]];for(let i=0;i<nl;i++){const [a,b]=nl===1?[0,0]:pos[i];lens+=`<circle cx="${17+a*10+(nl===1?0:0)}" cy="${y0+9+b*10}" r="${nl===1?4.5:3.8}" fill="#111827" stroke="#9ca3af" stroke-width="1.5"/>`}
+ const back=`<rect x="6" y="${y0+4}" width="${bw}" height="${h-8}" rx="${6+Math.min(st,6)}" fill="${shade(col,.82)}" stroke="${ink}" stroke-width="3"/>
+ <rect x="11" y="${y0+3+0}" width="${mod}" height="${mod}" rx="6" fill="${shade(col,.6)}" stroke="${ink}" stroke-width="2" transform="translate(0,${5})"/>
+ <g transform="translate(${nl===1?0:0},5)">${lens}</g>
+ <circle cx="${6+bw/2}" cy="${y0+h/2}" r="6" fill="${shade(col,1.15)}" stroke="${ink}" stroke-width="2"/>`;
+ const r=st===0?8:Math.min(14,6+st*1.2),b=st===0?5:Math.max(2.5,7.5-st*1.1);
+ let front=`<rect x="${fx}" y="${y0}" width="${fw}" height="${h}" rx="${r}" fill="${col}" stroke="${ink}" stroke-width="3"/>`;
+ if(st===0){front+=`<rect x="${fx+6}" y="${y0+8}" width="${fw-12}" height="${h*.36}" rx="3" fill="url(#${id}l)" stroke="${ink}" stroke-width="2"/>`;
+  for(let rr=0;rr<4;rr++)for(let cc=0;cc<3;cc++)front+=`<rect x="${fx+8+cc*11}" y="${y0+h*.52+rr*8}" width="8" height="5" rx="2" fill="${shade(col,1.3)}" stroke="${ink}" stroke-width="1.2"/>`}
+ else{const sy=y0+b+(st<3?6:0),sh=h-2*b-(st<3?14:0);
+  front+=`<rect x="${fx+b}" y="${sy}" width="${fw-2*b}" height="${sh}" rx="${Math.max(3,r-3)}" fill="url(#${id}s)" stroke="${ink}" stroke-width="1.5"/>`;
+  front+=`<rect x="${fx+b+6}" y="${sy+sh*.6}" width="${fw-2*b-12}" height="5" rx="2.5" fill="#fff" opacity=".55"/><rect x="${fx+b+6}" y="${sy+sh*.6+9}" width="${(fw-2*b-12)*.6}" height="5" rx="2.5" fill="#fff" opacity=".35"/>`;
+  front+=`<text x="${fx+fw/2}" y="${sy+sh*.36}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="12" fill="#fff">9:41</text>`;
+  if(st<3)front+=`<circle cx="${fx+fw/2}" cy="${y0+h-7}" r="3.8" fill="none" stroke="${shade(col,1.4)}" stroke-width="2"/>`;
+  if(st>=5)front+=`<circle cx="${fx+fw/2}" cy="${sy+5}" r="2" fill="#111827"/>`;
+  if(st===7)front+=`<line x1="${fx+fw/2}" y1="${y0+2}" x2="${fx+fw/2}" y2="${y0+h-2}" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>`;
+  if(st>=8)front+=`<path d="M${fx+fw/2-4} ${sy+sh*.2} L${fx+fw/2-16} ${sy-6} L${fx+fw/2+16} ${sy-6} L${fx+fw/2+4} ${sy+sh*.2}Z" fill="#a5f3fc" opacity=".55"/>`}
+ return `<svg viewBox="0 0 120 112"><defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#ec4899"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+ <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#86efac"/></linearGradient></defs>
+ <ellipse cx="62" cy="108" rx="48" ry="4" fill="#2b2350" opacity=".15"/>${back}${front}</svg>`}
+function garageSVG(){const o=S.off;const colr=['#a78bfa','#60a5fa','#f472b6','#34d399','#fbbf24'][o];
+ const bld=[`<path d="M20 70 L60 40 L100 70 V100 H20Z" fill="${colr}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><rect x="38" y="72" width="44" height="28" rx="2" fill="#e5e7eb" stroke="#2b2350" stroke-width="3"/><path d="M38 79H82M38 86H82M38 93H82" stroke="#9ca3af" stroke-width="2"/>`,
+ `<rect x="28" y="34" width="64" height="66" rx="4" fill="${colr}" stroke="#2b2350" stroke-width="3"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${36+c*18}" y="${42+r*15}" width="12" height="9" rx="2" fill="#e0f2fe" stroke="#2b2350" stroke-width="2"/>`).join('')).join('')}<rect x="52" y="86" width="16" height="14" fill="#2b2350"/>`,
+ `<rect x="18" y="22" width="84" height="78" rx="4" fill="${colr}" stroke="#2b2350" stroke-width="3"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${26+c*18}" y="${30+r*14}" width="12" height="8" rx="2" fill="#fdf2f8" stroke="#2b2350" stroke-width="2"/>`).join('')).join('')}<rect x="50" y="88" width="20" height="12" fill="#2b2350"/>`,
+ `<rect x="10" y="60" width="100" height="40" rx="18" fill="${colr}" stroke="#2b2350" stroke-width="3"/><circle cx="22" cy="52" r="12" fill="#4ade80" stroke="#2b2350" stroke-width="3"/><circle cx="98" cy="50" r="14" fill="#4ade80" stroke="#2b2350" stroke-width="3"/>${[0,1,2,3,4].map(c=>`<rect x="${22+c*16}" y="70" width="10" height="14" rx="3" fill="#ecfeff" stroke="#2b2350" stroke-width="2"/>`).join('')}`,
+ `<rect x="40" y="6" width="40" height="94" rx="4" fill="${colr}" stroke="#2b2350" stroke-width="3"/><rect x="14" y="46" width="28" height="54" rx="3" fill="#a78bfa" stroke="#2b2350" stroke-width="3"/><rect x="78" y="36" width="28" height="64" rx="3" fill="#60a5fa" stroke="#2b2350" stroke-width="3"/>${[0,1,2,3,4,5,6].map(r=>`<rect x="48" y="${14+r*11}" width="24" height="6" rx="2" fill="#fffbeb" stroke="#2b2350" stroke-width="1.5"/>`).join('')}<text x="60" y="4" text-anchor="middle" font-size="12">⭐</text>`][o];
+ return `<svg viewBox="0 0 120 106"><ellipse cx="60" cy="101" rx="54" ry="5" fill="#2b2350" opacity=".15"/>${bld}</svg>`}
+
+// ================= interfaccia =================
+let view='home';
+function show(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ if(v==='news')S.seenN=S.news.length?S.news[0].t*1000+S.news.length:0;
+ $('main').scrollTop=0;render()}
+function render(tick){renderHud();
+ if(view==='home')renderHome();else if(view==='design'){if(tick&&S.dr)updPrev();else renderDesign()}else if(view==='research')renderResearch();
+ else if(view==='market')renderMarket();else if(view==='news'&&!tick)renderNews();
+ $('#dotR').classList.toggle('on',canResearch());
+ $('#dotN').classList.toggle('on',view!=='news'&&S.news.length>0&&(S.news[0].t*1000+S.news.length)!==S.seenN)}
+function canResearch(){return CATS.some((c,i)=>{const n=S.own[i]+1,tr=c.t[n];return tr&&yr(S.t)>=tr[1]&&S.rp>=rpCost(n)})||EXT.some(x=>!S.ownExt.includes(x.k)&&yr(S.t)>=x.y&&S.rp>=x.rp)}
+function renderHud(){const m=$('#money');m.textContent=eur(S.money);m.classList.toggle('neg',S.money<0);
+ $('#date').innerHTML=`<b>${dateStr(S.t)}</b>sett. ${S.t+1}`;
+ document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.spd===S.spd));
+ const tr=trend();
+ $('#sub').innerHTML=`<span>⭐ ${fmtN(Math.min(5,S.brand*2.5),1)}</span><span>🔥 ${Math.round(S.hype*100)}%</span><span>🔬 ${Math.floor(S.rp)}</span><span>👥 ${staffN()}/${OFF[S.off].cap}</span>${tr?`<span class="hot">📈 ${tr.n}</span>`:''}`}
+function phoneCard(p){const r=rating(p,S.t),c=unitCost(p),profit=p.rev-p.spent;
+ return `<div class="card ph"><div>${phoneSVG(p)}</div>
+ <div class="nm"><b>${esc(p.n)}</b>${vote(r)}</div>
+ <div class="stats"><span>Prezzo <b>${eur(p.price)}</b></span><span>Costo <b>${eur(c)}</b></span>
+  <span>Scorte <b class="${p.on&&p.stock<p.last*3?'ko':''}">${num(p.stock)}</b></span><span>Vendite <b>${num(p.last)}/sett.</b></span>
+  <span>Venduti <b>${num(p.sold)}</b></span><span>Utile <b class="${profit<0?'ko':'ok'}">${eur(profit)}</b></span></div>
+ <div class="small">Recensioni ${fmtN(p.avg,1)} · voto di oggi ${fmtN(r,1)}${r<p.avg-.8?' (sta invecchiando)':''}${p.on&&!p.stock?' · <b class="ko">esaurito: produci!</b>':''}</div>
+ ${p.on?`<div class="acts"><button class="btn sm y" data-act="prod" data-id="${p.id}">🏭 Produci</button><button class="btn sm" data-act="price" data-id="${p.id}">🏷️ Prezzo</button><button class="btn sm" data-act="retire" data-id="${p.id}">📦 Ritira</button></div>`:''}</div>`}
+function renderHome(){const el=$('#v-home');let x='';
+ const sal=salaries(),w=S.wk;
+ x+=`<div class="card"><div class="row"><div style="width:96px">${garageSVG()}</div><div class="sp"><h3 style="margin:0">${esc(S.co)}</h3>
+  <div class="small">${OFF[S.off].e} ${OFF[S.off].n} · 🏭 ${FAC[S.fac].n}</div>
+  <div class="small" style="margin-top:4px">Ultima settimana: incassi <b class="ok">${eur(w.rev)}</b> · stipendi <b class="ko">${eur(w.sal)}</b>${w.up?` · affitti <b class="ko">${eur(w.up)}</b>`:''}</div>
+  ${S.money<0?`<div class="ko small"><b>In rosso da ${S.debt} settimane su 12!</b> Vendi, licenzia o abbassa le spese.</div>`:''}</div></div></div>`;
+ if(S.ready)x+=`<div class="card"><h3>📦 ${esc(S.ready.n)} è pronto</h3><button class="btn go big" data-act="openlaunch">Vai al lancio</button></div>`;
+ if(S.dev){const d=S.dev;x+=`<div class="card ph"><div>${phoneSVG(d)}</div><div class="nm"><b>${esc(d.n)}</b><span class="pill">in sviluppo</span></div>
+  <div><div class="bar"><i style="width:${d.w/d.need*100}%"></i></div><div class="small">Pronto tra ${d.need-d.w} ${d.need-d.w===1?'settimana':'settimane'}</div></div></div>`}
+ else if(!S.ready)x+=`<div class="card"><h3>✏️ ${S.launched?'Nuovo modello':'Il tuo primo telefono'}</h3><p class="small" style="margin:0 0 8px">${S.launched?'I telefoni invecchiano: ogni anno il mercato si aspetta di più. Progetta il prossimo!':'Scegli i componenti, il prezzo e lancialo sul mercato.'}</p><button class="btn go big" data-v2="design">Progetta un telefono</button></div>`;
+ const on=S.ph.filter(p=>p.on);
+ if(on.length)x+=`<h3 class="tt" style="margin:4px 4px 8px">Sul mercato</h3>`+on.map(phoneCard).join('');
+ x+=`<div class="card"><h3>👥 Squadra <span class="small">${staffN()}/${OFF[S.off].cap} posti</span></h3>
+ ${STAFF.map(s=>`<div class="row" style="padding:4px 0;border-top:2px dashed #e3ddf7"><span style="font-size:24px">${s.e}</span><div class="sp"><b>${s.n}: ${S.staff[s.k]}</b><div class="small">${s.d} · ${eur(s.sal*infl(S.t))}/sett.</div></div>
+  <button class="btn sm" data-hire="${s.k}" data-d="-1" ${S.staff[s.k]?'':'disabled'}>−</button><button class="btn sm y" data-hire="${s.k}" data-d="1" ${staffN()<OFF[S.off].cap?'':'disabled'}>+</button></div>`).join('')}
+ <div class="small">Stipendi totali: <b>${eur(sal)}</b> a settimana</div></div>`;
+ const no=OFF[S.off+1],nf=FAC[S.fac+1];
+ x+=`<div class="card"><h3>🏗️ Crescere</h3>
+ ${no?`<div class="row" style="padding:4px 0"><span style="font-size:24px">${no.e}</span><div class="sp"><b>${no.n}</b><div class="small">fino a ${no.cap} persone, ricerca più veloce · spese ${eur(no.u*infl(S.t))}/sett.</div></div><button class="btn sm y" data-act="off" ${S.money>=no.c*infl(S.t)?'':'disabled'}>${eur(no.c*infl(S.t))}</button></div>`:'<div class="small">Hai la sede più grande che ci sia!</div>'}
+ ${nf?`<div class="row" style="padding:4px 0;border-top:2px dashed #e3ddf7"><span style="font-size:24px">🏭</span><div class="sp"><b>${nf.n}</b><div class="small">ordini fino a ${num(nf.cap)} pezzi, costo −${Math.round((1-nf.m)*100)}% · spese ${eur(nf.u*infl(S.t))}/sett.</div></div><button class="btn sm y" data-act="fac" ${S.money>=nf.c*infl(S.t)?'':'disabled'}>${eur(nf.c*infl(S.t))}</button></div>`:''}</div>`;
+ const old=S.ph.filter(p=>!p.on);
+ if(old.length)x+=`<details class="card"><summary><b>🗂️ Archivio modelli (${old.length})</b></summary>${old.map(p=>`<div class="row" style="padding:4px 0;border-top:2px dashed #e3ddf7"><span class="sp">${esc(p.n)} <span class="small">${dateStr(p.t0)}</span></span>${vote(p.avg)}<span class="small">${num(p.sold)} venduti</span></div>`).join('')}</details>`;
+ const open=el.querySelector('details')?.open;el.innerHTML=x;if(open)el.querySelector('details').open=true}
+function renderDesign(){const el=$('#v-design');
+ if(S.dev||S.ready){el.innerHTML=`<div class="card hero"><h3 style="justify-content:center">Un progetto alla volta</h3>${phoneSVG(S.dev||S.ready)}<p>${S.dev?`Il <b>${esc(S.dev.n)}</b> sarà pronto tra ${S.dev.need-S.dev.w} settimane.`:`Il <b>${esc(S.ready.n)}</b> aspetta solo il lancio.`}</p>${S.ready?'<button class="btn go big" data-act="openlaunch">Vai al lancio</button>':''}</div>`;return}
+ if(!S.dr)S.dr=newDraft();const d=S.dr;d.des=desBonus();
+ el.innerHTML=`<div class="card" id="prevC"><div id="pvs"></div><div id="pvt"></div></div>
+ <div class="card"><h3>Nome e colore</h3><input type="text" id="dname" value="${esc(d.n)}" maxlength="22">
+ <div class="cols">${COLORS.map(c=>`<button class="col ${d.col===c?'on':''}" data-col="${c}" style="background:${c}" aria-label="colore"></button>`).join('')}</div></div>
+ <div class="card"><h3>Componenti <span class="small">costo al pezzo</span></h3>
+ ${CATS.map((c,i)=>{const ti=d.tiers[i],tr=c.t[ti];return `<div class="cr"><span class="ce">${c.e}</span><span class="cn">${c.n}</span>
+  <button class="st" data-st="${i}" data-d="-1" ${ti<=0?'disabled':''}>◀</button><span class="tv ${ti===S.own[i]&&ti>0?'new':''}">${tr[0]}<small>${eur(partCost(i,ti))}</small></span>
+  <button class="st" data-st="${i}" data-d="1" ${ti>=S.own[i]?'disabled':''}>▶</button></div>`}).join('')}
+ ${S.ownExt.length?`<div class="chips">${S.ownExt.map(k=>{const x=EXT.find(e=>e.k===k);return `<button class="chip ${d.ext.includes(k)?'on':''}" data-ext="${k}">${x.e} ${x.n}<small>+${eur(x.c)}</small></button>`}).join('')}</div>`:'<p class="small" style="margin:6px 0 0">Componenti migliori e funzioni extra si sbloccano con la 🔬 Ricerca.</p>'}</div>
+ <div class="card"><h3>Prezzo <span id="pv"></span></h3><input type="range" id="dprice" min="29" max="${maxPrice()}" step="10" value="${d.price}">
+ <div class="small">Quanto interessa a ciascuna fascia di clienti:</div><div class="seg" id="dseg"></div></div>
+ <div class="card"><h3>Pubblicità al lancio</h3><div class="chips">${MKT.map((m,i)=>`<button class="chip ${d.m===i?'on':''}" data-mk="${i}">${m.n}<small>${m.c?eur(m.c*infl(S.t)):'gratis'}</small></button>`).join('')}</div></div>
+ <div class="card"><div id="dsum" class="small"></div><button class="btn go big" id="dgo" data-act="dev" style="margin-top:8px">Avvia lo sviluppo</button></div>`;
+ updPrev()}
+function updPrev(){const d=S.dr;if(!d||!$('#pvs'))return;
+ const r=rating(d,S.t),c=unitCost(d),hy=S.hype+MKT[d.m].h*(1+.1*S.staff.mkt),e=estimate(d,hy),dc=devCost(d),mc=MKT[d.m].c*infl(S.t),wk=devWeeks(d),crit=critique(d,S.t);
+ $('#pvs').innerHTML=phoneSVG(d);
+ $('#pvt').innerHTML=`<div class="small">Voto previsto</div><div class="big">${vote(r)}</div>
+ <div class="small" style="margin-top:4px">Costa <b>${eur(c)}</b> · guadagni <b class="${d.price-c<0?'ko':'ok'}">${eur(d.price-c)}</b> a pezzo</div>
+ <div class="small">Vendite stimate oggi: <b>~${num(e.d)}/sett.</b></div>`;
+ $('#pv').textContent=eur(d.price);
+ const tot=e.ds.reduce((a,b)=>a+b,0)||1;
+ $('#dseg').innerHTML=SEG.map((s,i)=>{const f=e.ds[i]/tot;return `<span class="a${f>.45?3:f>.2?2:1}">${s.n} ${Math.round(f*100)}%</span>`}).join('');
+ const need=dc+mc;
+ $('#dsum').innerHTML=`<div>${crit.pros.slice(0,2).map(p=>'👍 '+p).join('<br>')}${crit.pros.length&&crit.cons.length?'<br>':''}${crit.cons.slice(0,2).map(p=>'👎 '+p).join('<br>')}</div>
+ <div style="margin-top:6px">Sviluppo: <b>${wk} settimane</b>, <b>${eur(dc)}</b>${mc?` + pubblicità <b>${eur(mc)}</b>`:''}. La produzione si paga al lancio.</div>
+ ${S.money<need?`<div class="ko"><b>Ti mancano ${eur(need-S.money)}.</b></div>`:''}`;
+ $('#dgo').disabled=S.money<need}
+function renderResearch(){const el=$('#v-research'),y=yr(S.t);
+ let x=`<div class="card"><h3>🔬 Punti ricerca: ${Math.floor(S.rp)}</h3><div class="small">Ogni ingegnere produce ${fmtN(1+.1*S.off,1)} punti a settimana (ora ${fmtN(S.staff.ing*(1+.1*S.off),1)}). Le nuove tecnologie arrivano anno dopo anno: chi le adotta per primo vende di più.</div></div>
+ <div class="card"><h3>Componenti</h3>`;
+ x+=CATS.map((c,i)=>{const n=S.own[i]+1,tr=c.t[n],cur=c.t[S.own[i]][0];let right;
+  if(!tr)right=`<span class="small">al massimo</span>`;else if(y<tr[1])right=`<span class="small">arriva nel ${tr[1]}</span>`;
+  else right=`<button class="btn sm ${S.rp>=rpCost(n)?'y':''}" data-rs="${i}" ${S.rp>=rpCost(n)?'':'disabled'}>${rpCost(n)} 🔬</button>`;
+  return `<div class="rr"><span class="ce">${c.e}</span><div><b>${tr?tr[0]:cur}</b><div class="small">${c.n} · ora hai ${cur}</div></div>${right}</div>`}).join('');
+ x+=`</div><div class="card"><h3>Funzioni extra</h3>`+EXT.map(e=>{const has=S.ownExt.includes(e.k);let right;
+  if(has)right=`<span class="small ok">✔ tua</span>`;else if(y<e.y)right=`<span class="small">arriva nel ${e.y}</span>`;
+  else right=`<button class="btn sm ${S.rp>=e.rp?'y':''}" data-rx="${e.k}" ${S.rp>=e.rp?'':'disabled'}>${e.rp} 🔬</button>`;
+  return `<div class="rr"><span class="ce">${e.e}</span><div><b>${e.n}</b><div class="small">+${eur(e.c)} al pezzo · fa più effetto quando è una novità</div></div>${right}</div>`}).join('')+`</div>`;
+ el.innerHTML=x}
+function chart(){const H=S.hist.slice(-104);if(H.length<3)return '<p class="small">Il grafico compare dopo qualche settimana.</p>';
+ const W=320,Hh=130,max=Math.max(.2,...H.flatMap(h=>h.s))*1.05;
+ const line=(k,col)=>`<polyline fill="none" stroke="${col}" stroke-width="${k?2.5:4}" stroke-linejoin="round" stroke-linecap="round" points="${H.map((h,i)=>`${(i/(H.length-1)*W).toFixed(1)},${(Hh-h.s[k]/max*Hh).toFixed(1)}`).join(' ')}"/>`;
+ return `<svg class="chart" viewBox="-3 -4 ${W+6} ${Hh+8}">${[.25,.5,.75,1].map(f=>`<line class="grid" x1="0" x2="${W}" y1="${Hh-f*Hh}" y2="${Hh-f*Hh}"/>`).join('')}
+ ${[1,2,3].map(k=>line(k,RIV[k-1].col)).join('')}${line(0,PCOL)}</svg>
+ <div class="small" style="display:flex;justify-content:space-between"><span>${dateStr(S.t-H.length+1)}</span><span>max ${Math.round(max*100)}%</span><span>oggi</span></div>`}
+function renderMarket(){const el=$('#v-market'),sh=lastSh(),tr=trend();
+ const names=[S.co,...RIV.map(r=>r.n)],cols=[PCOL,...RIV.map(r=>r.col)];
+ let x='';
+ if(tr)x+=`<div class="card" style="background:#fff7cc"><h3>📈 ${tr.n}</h3><div class="small">Per ancora ${S.trend.w} settimane ${tr.d}.</div></div>`;
+ x+=`<div class="card"><h3>Quote di mercato</h3>${chart()}<div class="leg">${names.map((n,i)=>`<span><i style="background:${cols[i]}"></i>${esc(n)} <b>${Math.round(sh[i]*100)}%</b></span>`).join('')}</div></div>`;
+ x+=`<div class="card"><h3>Il mercato</h3><div class="small">Ogni settimana si vendono circa <b>${num(mktSize(S.t))}</b> telefoni. Fasce di prezzo: economica fino a ~${eur(budget(0,S.t))}, media ~${eur(budget(1,S.t))}, top ~${eur(budget(2,S.t))}.</div>
+ <table style="margin-top:6px"><tr><th>Marca</th><th class="r">Notorietà</th><th class="r">Quota</th></tr>
+ ${names.map((n,i)=>`<tr><td><span class="bd" style="background:${cols[i]}"></span>${esc(n)}</td><td class="r">⭐ ${fmtN(Math.min(5,(i?S.rv[i-1].brand:S.brand)*2.5),1)}</td><td class="r"><b>${Math.round(sh[i]*100)}%</b></td></tr>`).join('')}</table></div>`;
+ const L=marketList(S.t).sort((a,b)=>b.d-a.d);
+ x+=`<div class="card"><h3>Telefoni in vendita</h3><table><tr><th>Modello</th><th class="r">Voto</th><th class="r">Prezzo</th><th class="r">Vendite</th></tr>
+ ${L.map(p=>`<tr><td><span class="bd" style="background:${cols[p.w]}"></span>${esc(p.ref.n)}</td><td class="r">${fmtN(p.r,1)}</td><td class="r">${eur(p.price)}</td><td class="r">${num(p.d)}</td></tr>`).join('')}</table></div>`;
+ el.innerHTML=x}
+function renderNews(){const el=$('#v-news'),n=Object.keys(S.ach).length;
+ el.innerHTML=`<div class="card"><h3>🏆 Trofei <span class="small">${n}/${ACH.length}</span></h3><div class="ach">${ACH.map(a=>`<button class="${S.ach[a[0]]!=null?'on':''}" data-ach="${a[0]}">${a[1]}</button>`).join('')}</div></div>
+ <div class="card"><h3>📰 Notizie</h3>${S.news.map(n=>`<div class="nw ${n.cls}"><small>${dateStr(n.t)}</small>${n.txt}</div>`).join('')||'<p class="small">Ancora niente.</p>'}</div>`}
+
+// ================= modale e toast =================
+let modalLock=false,ASK=null,PP=null,PR=null;
+function openModal(html,lock){modalLock=!!lock;$('#modal .box').innerHTML=html;$('#modal').classList.add('on');$('#modal .box').scrollTop=0}
+function closeModal(){$('#modal').classList.remove('on');modalLock=false}
+function modalOpen(){return $('#modal').classList.contains('on')}
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
+
+// ================= eventi del tocco =================
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-close]');
+ if(!t){if(e.target.id==='modal'&&!modalLock&&!S.ready&&!ASK)closeModal();return}
+ const D=t.dataset;
+ if(D.v){show(D.v);return}
+ if(D.v2){show(D.v2);return}
+ if(D.spd){S.spd=+D.spd;renderHud();save();return}
+ if(D.ask!=null){const o=ASK[+D.ask];ASK=null;const msg=o[1]();closeModal();if(msg){news(msg);toast(msg)}checkAch();save();render();return}
+ if(D.st!=null){const i=+D.st;S.dr.tiers[i]=clamp(S.dr.tiers[i]+(+D.d),0,S.own[i]);renderDesign();return}
+ if(D.ext){const a=S.dr.ext,k=D.ext;a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);renderDesign();return}
+ if(D.col){S.dr.col=D.col;renderDesign();return}
+ if(D.mk!=null){S.dr.m=+D.mk;renderDesign();return}
+ if(D.rs!=null){research(+D.rs);return}
+ if(D.rx){researchExt(D.rx);return}
+ if(D.hire){hire(D.hire,+D.d);return}
+ if(D.ach){const a=ACH.find(x=>x[0]===D.ach);toast(`${a[1]} ${a[2]}: ${a[3]}${S.ach[a[0]]!=null?' ✔':''}`);return}
+ switch(D.act){
+  case 'dev':startDev();break;
+  case 'openlaunch':launchModal();break;
+  case 'launch':launch(+(($('#pp')||{}).value||0));break;
+  case 'prod':{const p=S.ph.find(x=>x.id===+D.id);const e=estimate(p,S.hype);openModal(`<h2>🏭 Produci ${esc(p.n)}</h2><p class="small">Scorte attuali: ${num(p.stock)} · ne vendi ~${num(p.last)} a settimana.</p>`+prodPicker(p,Math.max(p.last,e.d),false));break}
+  case 'restock':restock(+D.id,+(($('#pp')||{}).value||0));break;
+  case 'price':priceModal(+D.id);break;
+  case 'setprice':{const p=S.ph.find(x=>x.id===PR.id);if(p){p.price=PR.price;news(`🏷️ Nuovo prezzo per il <b>${esc(p.n)}</b>: ${eur(p.price)}.`)}closeModal();save();render();break}
+  case 'retire':retire(+D.id);break;
+  case 'off':upOff();break;
+  case 'fac':upFac();break;
+  case 'close':closeModal();break;
+  case 'start':{const n=($('#coname').value||'').trim().slice(0,16)||'Squillo';S.co=n;S.started=1;S.dr=null;closeModal();save();render();break}
+  case 'restart':localStorage.removeItem(KEY);S=fresh();initRivals();closeModal();intro();render();break}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='dname'){S.dr.n=t.value.slice(0,22)||'Senza nome';return}
+ if(t.id==='dprice'){S.dr.price=+t.value;updPrev();return}
+ if(t.id==='pp'){$('#ppv').textContent=num(+t.value);$('#ppc').textContent=eur(+t.value*PP.cost);return}
+ if(t.id==='pr'){PR.price=+t.value;updPrice();return}});
+
+// ================= tempo =================
+const SPD=[0,1400,650,220];let acc=0,lastT=performance.now();
+function loop(now){const dt=Math.min(1000,now-lastT);lastT=now;
+ if(S.spd&&!modalOpen()&&!S.over&&!S.ready&&S.started){acc+=dt;if(acc>=SPD[S.spd]){acc=0;week()}}
+ requestAnimationFrame(loop)}
+function intro(){openModal(`<h2>📞 Squillo!</h2><p>È il <b>2007</b>. Hai un garage, un ingegnere e €150.000. Il resto del mondo usa ancora telefoni a tasti… ma non per molto.</p>
+ <p class="small">✏️ <b>Progetta</b> un telefono, scegli il prezzo e lancialo. 🔬 <b>Ricerca</b> le nuove tecnologie man mano che arrivano. 👥 Assumi, cresci, sfida Kumo, Vertex e Brio.</p>
+ <p class="small">Il tempo scorre da solo: usa ❚❚ e ▶▶ in alto per fermarlo o accelerarlo.</p>
+ <div class="card"><h3>Come si chiama la tua azienda?</h3><input type="text" id="coname" maxlength="16" value="Squillo"></div>
+ <div class="opts"><button class="btn go big" data-act="start">Apri il garage</button></div>`,true)}
+
+S=load();
+if(!S){S=fresh();initRivals()}
+render();
+if(!S.started)intro();else if(S.over)gameOver();else if(S.ready)launchModal();
+requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+</script>
+</body>
+</html>
